@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ege Reklam Ağı Paneli</title>
+<meta name="claude:search" content="Sinema reklam ağı yönetim paneli. Lokasyonlar, salon sayıları, saniye fiyatları, süre kademeleri ve perde hariç paketler eklenir, düzenlenir ve silinir; fiyatlar otomatik hesaplanır. Uydu haritası üzerinde lokasyon pinleri, grafikler, hedef kitle fotoğrafları, müşteriye gösterilecek reklam menüsü sunumu ve kapaklı, haritalı PDF teklif hazırlama ekranı içerir. Koyu yan menülü, yeşil vurgulu bir dashboard; medya kiti, fiyat listesi ve teklif oluşturucu olarak da bilinir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Düzen: solda koyu menü; sağda sinema perdesi gibi koyu bir kapak şeridi, altında açık çalışma kartları. */
+:root{--bg:#eef1e7;--surface:#ffffff;--ink:#171c13;--muted:#5d6955;--line:#dce1d2;--accent:#5f8a00;--accent-soft:#e6efcc;--on-accent:#ffffff;--good:#2f7d32;--warn:#b86a00;--bad:#b3362a;--side:#10150d;--side-ink:#e9eede;--lime:#a9c626;--shadow:0 1px 2px #1a240f14,0 14px 30px -18px #1a240f40;
+--display:"Montserrat","Segoe UI",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0f08;--surface:#161c12;--ink:#edf1e4;--muted:#9ba790;--line:#283022;--accent:#a9c626;--accent-soft:#263010;--on-accent:#141a11;--good:#7cc47f;--warn:#e3a13c;--bad:#e8776b;--shadow:0 1px 2px #0006}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0f08;--surface:#161c12;--ink:#edf1e4;--muted:#9ba790;--line:#283022;--accent:#a9c626;--accent-soft:#263010;--on-accent:#141a11;--good:#7cc47f;--warn:#e3a13c;--bad:#e8776b;--shadow:0 1px 2px #0006}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100%}
+.side{background:var(--side);color:var(--side-ink);padding:20px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;background-image:radial-gradient(420px 300px at -10% 105%,#a9c62630,transparent 70%)}
+.brand{padding:0 6px;display:grid;gap:6px}
+.blogo{width:170px;max-width:100%;display:block;margin-bottom:4px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--lime);display:grid;place-items:center;flex:none}
+.logo img{width:24px;height:24px;display:block}
+.brand b{font:800 13px/1.2 var(--display);letter-spacing:.04em;display:block}
+.brand span{font:600 10.5px/1.3 var(--display);letter-spacing:.14em;color:var(--lime);text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{color:var(--side-ink);text-decoration:none;padding:10px 12px;border-radius:9px;font:600 14px var(--display);opacity:.72;display:flex;gap:11px;align-items:center}
+.nav a:hover{opacity:1;background:#ffffff10}
+.nav a[aria-current="page"]{opacity:1;background:var(--lime);color:#141a11}
+.nav a img{width:18px;height:18px;flex:none}
+.nav a[aria-current="page"] img{filter:brightness(0)}
+.nav hr{border:0;border-top:1px solid #ffffff1c;margin:8px 4px;width:auto}
+.sync{margin-top:auto;font-size:13px;padding:0 8px;color:#b9c2aa;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#8a8f80;flex:none}
+.dot.ok{background:var(--lime);box-shadow:0 0 0 4px #a9c62630}.dot.off{background:#e3a13c}
+main{padding:26px clamp(16px,3vw,38px) 60px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.head h1{font-size:26px;font-weight:800}
+.head p{margin:4px 0 0;color:var(--muted);max-width:65ch}
+.head .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:15px}
+.note.warn{border-color:var(--warn)}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 16px;gap:10px}.nav{flex-direction:row;overflow-x:auto;flex:1 1 100%}.nav hr{display:none}.nav a{white-space:nowrap}.sync{margin:0}}
+</style>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img class="blogo" src="img/logo.png" alt="Paribu Cineverse"><b id="brandName">SİNEMA REKLAM AĞI</b><span>Yönetim Paneli</span></div>
+    <nav class="nav" id="nav">
+      <a href="#panel"><img src="img/m-chart.png" alt="">Panel</a>
+      <a href="#lokasyonlar"><img src="img/m-cinema.png" alt="">Lokasyonlar</a>
+      <a href="#fiyatlar"><img src="img/ic-perakende.png" alt="">Fiyatlar ve Paketler</a>
+      <a href="#teklif"><img src="img/m-mail.png" alt="">Teklif Hazırla</a>
+      <hr>
+      <a href="#sunum"><img src="img/m-audience.png" alt="">Reklam Menüsü</a>
+      <a href="#medya"><img src="img/m-clapper.png" alt="">Medya</a>
+    </nav>
+    <div class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Veriler yükleniyor</span></div>
+  </aside>
+  <main>
+    <div id="notes"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<style>
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;font:600 14px var(--display);cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block;transition:transform .12s,border-color .12s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font:600 13px var(--display);background:var(--surface);color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip .pn{width:10px;height:16px;vertical-align:-3px}
+.flt{margin-bottom:16px}
+.flt .fh{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.flt .fh h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
+.flt .fsum{font-size:14px;color:var(--muted);margin-right:auto}
+.flt .fsum b{color:var(--ink);font-family:var(--display)}
+.flt .fcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}
+@media (max-width:980px){.flt .fcols{grid-template-columns:1fr}}
+.flt .ft2{font:700 11.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.flt .frow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.flt .fcity{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 13px var(--display);color:var(--ink)}
+.flt .fcity i{font-style:normal;font:600 11.5px var(--body);color:var(--muted)}
+.flt .fcity[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.flt .fsw{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.flt .fsw b{display:block;font:600 14px var(--body)}
+.flt .fsw i{font-style:normal;font-size:12.5px;color:var(--muted)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mcard{display:grid;gap:6px;align-content:start;padding:12px}
+.mth{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#141a11;display:grid;place-items:center;color:#9ba790;font-size:13px}
+.mth img{width:100%;height:100%;object-fit:cover;display:block}
+.mth.lg img{object-fit:contain;padding:18px}
+.mcard b{font:700 14px var(--display)}
+.mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;font:600 13px var(--display);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.ro .w{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:var(--shadow)}
+.card h2{font-size:15px;font-weight:800;letter-spacing:.02em;margin-bottom:14px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent)}
+.card h2 small{font:500 13px var(--body);color:var(--muted)}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font:700 12px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.r{text-align:right}th.r{text-align:right}td.r{white-space:nowrap}
+.nm{font-weight:600}
+.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font:700 12px var(--display);background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.off{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.pill.save{background:var(--accent);color:var(--on-accent)}
+.off-row td{opacity:.5}
+.mini{display:inline-block;width:70px;height:8px;background:var(--accent-soft);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:8px}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--lime))}
+.legend{display:grid;gap:6px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+.donutrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.chart text{fill:var(--muted);font:500 12px var(--body)}
+.chart .v{fill:var(--ink);font:700 13px var(--display)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.sw{appearance:none;width:34px;height:20px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;vertical-align:middle}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .15s}
+.sw:checked{background:var(--accent)}.sw:checked::after{left:16px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted);align-content:start}
+label.f input,label.f select,label.f textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-weight:400;font-size:15px;width:100%}
+label.f textarea{min-height:84px;resize:vertical}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.form .wide{grid-column:1/-1}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:22px;width:min(620px,calc(100vw - 32px))}
+dialog::backdrop{background:#000b}
+dialog h3{font-size:18px;margin-bottom:14px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#big{width:min(1180px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:16px}
+#big .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+#bigPages{display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--side);color:var(--side-ink);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1}
+/* harita: uydu ya da sokak altlığı üzerinde pinler (sabit koyu görsel) */
+.geo{position:relative;overflow:hidden;border-radius:14px;background:#0b1a22;color:#fff}
+.geo>img{position:absolute;max-width:none;display:block}
+.geo::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px #000a;pointer-events:none;border-radius:inherit}
+.gp{position:absolute;width:0;height:0;z-index:2}
+.gp>img{position:absolute;left:-12px;top:-36px;width:24px;height:37px}
+.gp>div{position:absolute;top:-38px;left:16px;white-space:nowrap;background:#fff;border:2px solid var(--pc,#a9c626);border-radius:7px;padding:3px 9px;line-height:1.2;box-shadow:0 2px 8px #0008}
+.gp.rg>div{top:-14px;left:36px}.gp.rg.l>div{left:auto;right:36px}
+.gp.l>div{left:auto;right:16px;text-align:right}
+.gp b{font:800 10.5px Montserrat,Arial,sans-serif;color:#141a11;display:block;text-transform:uppercase;letter-spacing:.03em}
+.gp span{font:600 10.5px "Source Sans 3",Arial,sans-serif;color:#5d6955}
+.gr{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0007,inset 0 0 0 2px #0005;z-index:2}
+.gpin{position:absolute;width:22px;height:34px;margin:-34px 0 0 -11px;z-index:3}
+.gl span{display:block;font:600 10px "Source Sans 3",Arial,sans-serif;color:#5d6955;text-transform:none;letter-spacing:0}
+.gl.sm{font-size:9px;padding:2px 6px}
+.gl{position:absolute;z-index:3;white-space:nowrap;background:#fff;color:#141a11;border:2px solid #a9c626;border-radius:7px;padding:3px 9px;font:800 10.5px/1.2 Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 2px 8px #0008}
+.pn{width:12px;height:19px;vertical-align:-4px;margin-right:6px}
+.fm{display:inline-flex;gap:9px;align-items:center;background:#141a11;border-radius:6px;padding:4px 8px;vertical-align:middle;margin-left:8px}
+.fm img{height:10px;width:auto;display:block}
+.sect{background:#a9c626;color:#141a11;border-radius:18px;padding:16px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sect>b{font:900 19px/1.05 Montserrat,Arial,sans-serif;letter-spacing:.02em;margin-right:8px}
+.sect>div{flex:1;min-width:84px;background:#141a1114;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sect img{width:30px;height:30px}
+.sect span{font:800 11.5px Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.gd{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#a9c626;color:#141a11;font:800 12px/24px Montserrat,Arial,sans-serif;text-align:center;border:2px solid #0f130d;z-index:2}
+.gcap{position:absolute;left:10px;bottom:8px;font:600 10.5px Montserrat,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb0;z-index:2}
+.gleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px}
+.gleg i{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 10.5px/18px var(--display);text-align:center;font-style:normal;margin-right:6px}
+</style>
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<dialog id="big"><div class="bh"><h3 style="margin:0" id="bigTitle">Önizleme</h3><button class="btn" id="bigX">Kapat</button></div><div id="bigPages"></div></dialog>
+<div id="toast" role="status"></div>
+
+<style>
+/* panel kapağı ve göstergeler */
+.hero{background:linear-gradient(115deg,#10150d 0%,#1b2511 60%,#2a3a12 100%);color:#f1f4e8;border-radius:20px;padding:clamp(18px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:center;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:64px solid #a9c62612;left:-170px;bottom:-250px}
+.hero>*{position:relative}
+@media (max-width:1100px){.hero{grid-template-columns:1fr}}
+.hlogo{height:30px;display:block;margin-bottom:14px}
+.hero .ey{font:700 11.5px var(--display);letter-spacing:.2em;color:#a9c626;text-transform:uppercase}
+.hero h2{font:900 clamp(24px,2.8vw,36px)/1.08 var(--display);color:#fff;margin:8px 0 10px}
+.hero h2 em{font-style:normal;color:#a9c626}
+.hero p{margin:0 0 18px;color:#c3cbb4;max-width:52ch}
+.hstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hstat{background:#ffffff0d;border:1px solid #ffffff14;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.hstat .tile{width:40px;height:40px;border-radius:11px;background:#a9c626;color:#141a11;display:grid;place-items:center;flex:none}
+.hstat .tile img{width:22px;height:22px;display:block}
+.hstat b{display:block;font:800 22px/1.1 var(--display);color:#fff}
+.hstat span{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#9ba790}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:var(--accent-soft)}
+.kpi>*{position:relative;z-index:1}
+.kpi span{display:block;font:700 11.5px var(--display);color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.kpi b{display:block;font:800 24px/1.2 var(--display);margin-top:6px}
+.kpi i{font-style:normal;font-size:13px;color:var(--muted)}
+.kpi .pill{position:absolute;right:12px;top:12px}
+.kpi.dark{background:linear-gradient(135deg,var(--accent),#3f5c00);border:0;color:#fff}
+.kpi.dark span,.kpi.dark i{color:#ffffffd0}.kpi.dark::after{background:#ffffff1c}
+.dash3{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-bottom:16px}
+@media (max-width:1100px){.dash3{grid-template-columns:1fr}}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.segc{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#1a2015 center/cover no-repeat;display:flex;align-items:flex-end;color:#fff}
+.segc::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0b0f08f0 92%)}
+.segc div{position:relative;padding:12px}
+.segc b{font:800 15px var(--display);display:block}
+.segc span{font-size:12.5px;color:#d5e0b0}
+.segc em{position:absolute;right:10px;top:10px;font:800 12px var(--display);font-style:normal;background:#a9c626;color:#141a11;border-radius:99px;padding:3px 9px}
+</style>
+
+<style>
+.offer{grid-template-columns:minmax(0,1fr) minmax(0,410px);align-items:start}
+@media (max-width:1100px){.offer{grid-template-columns:1fr}}
+.pick{display:grid;gap:6px}
+.pick label{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pick select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:13px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sum{position:sticky;top:16px}
+.sum dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0 0 14px}
+.sum dt{color:var(--muted)}.sum dd{margin:0;text-align:right;font-weight:600}
+.sum .tot,.sum .tot+dd{border-top:1px solid var(--line);padding-top:10px;font:800 22px var(--display)}
+.sum .tot+dd{color:var(--accent)}
+.prevwrap{position:relative;width:100%;aspect-ratio:1123/794;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#0f130d}
+.prevwrap>.sheet{position:absolute;top:0;left:0;transform-origin:0 0}
+button.prevwrap{padding:0;cursor:zoom-in;display:block;margin-bottom:8px}
+#pdfHost{position:fixed;left:-20000px;top:0}
+/* baskı sayfası: sabit koyu palet, 1123x794 (A4 yatay) */
+.sheet{position:relative;overflow:hidden;width:1123px;height:794px;background:#0f130d;color:#f1f4e8;font-family:"Source Sans 3",Arial,sans-serif;padding:30px 40px 22px 48px;display:flex;flex-direction:column;font-size:14px;line-height:1.35;text-align:left}
+.sheet .bar{position:absolute;left:0;top:0;bottom:0;width:10px;background:#a9c626}
+.sheet .ring{position:absolute;width:520px;height:520px;border-radius:50%;border:74px solid #161d11;right:-230px;top:-300px}
+.sheet .ring2{position:absolute;width:300px;height:300px;border-radius:50%;border:46px solid #141a10;left:-150px;bottom:-190px}
+.sheet>.sh,.sheet>.sb,.sheet>.ft{position:relative}
+.sheet .sh{display:flex;align-items:center;gap:14px;padding-bottom:14px}
+.sheet .lgx{width:38px;height:38px;border-radius:10px;background:#a9c626;display:flex;align-items:center;justify-content:center;flex:none}
+.sheet .lg img{width:22px;height:22px}
+.sheet .nmk b{display:block;font:800 15px/1.15 Montserrat,Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.sheet .nmk span{font:600 10px Montserrat,Arial,sans-serif;letter-spacing:.16em;color:#a9c626;text-transform:uppercase}
+.sheet .to{margin-left:auto;text-align:right;font-size:12.5px;color:#c3cbb4}
+.sheet .to b{display:block;font:700 15px Montserrat,Arial,sans-serif;color:#fff}
+.sheet .sb{flex:1;display:flex;flex-direction:column;min-height:0}
+.sheet h2{font:800 20px Montserrat,Arial,sans-serif;color:#fff;margin:2px 0 12px;display:flex;align-items:center;gap:10px}
+.sheet h2 i{display:block;width:26px;height:4px;border-radius:2px;background:#a9c626}
+.sheet h2 small{font:500 13px "Source Sans 3",Arial,sans-serif;color:#9ba790}
+.sheet .ey{font:700 11px Montserrat,Arial,sans-serif;letter-spacing:.22em;color:#a9c626;text-transform:uppercase}
+.sheet .cu{font:900 46px/1.04 Montserrat,Arial,sans-serif;color:#fff;margin:8px 0 10px}
+.sheet .cu em{font-style:normal;color:#a9c626}
+.sheet .lead{font:500 15px/1.45 "Source Sans 3",Arial,sans-serif;color:#c3cbb4;margin:0 0 16px;max-width:520px}
+.sheet .cv{display:flex;gap:30px;flex:1;min-height:0}
+.sheet .cv>div:first-child{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.sheet .st{display:flex;flex-wrap:wrap;gap:8px}
+.sheet .st div{width:calc(50% - 4px);background:#1a2015;border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:11px}
+.sheet .st img{width:26px;height:26px}
+.sheet .st b{display:block;font:800 19px/1.1 Montserrat,Arial,sans-serif;color:#fff}
+.sheet .st span{font:600 9.5px Montserrat,Arial,sans-serif;letter-spacing:.1em;color:#9ba790;text-transform:uppercase}
+.sheet .totc{margin-top:14px;background:#a9c626;color:#141a11;border-radius:16px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sheet .totc span{font:700 10.5px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block}
+.sheet .totc b{font:900 34px/1.1 Montserrat,Arial,sans-serif;display:block}
+.sheet .totc i{font-style:normal;font-size:12.5px;font-weight:600}
+.sheet .tagb{background:#141a11;color:#a9c626;border-radius:12px;padding:8px 14px;text-align:center;font:900 24px/1 Montserrat,Arial,sans-serif;flex:none}
+.sheet .tagb small{display:block;font:700 9.5px Montserrat,Arial,sans-serif;letter-spacing:.14em;color:#fff;margin-top:4px}
+.sheet .phs{display:flex;gap:8px;margin-top:8px}
+.sheet .ph{flex:1;height:150px;border-radius:12px;background:#1a2015 center/cover no-repeat}
+.sheet .mos{display:flex;gap:8px;width:440px;flex:none}
+.sheet .mos>div{flex:1;display:flex;flex-direction:column;gap:8px}
+.sheet .mos .ph{height:auto}
+.sheet table{font-size:13px;color:#f1f4e8}
+.sheet th{color:#9ba790;border-bottom:1px solid #2f3828;padding:6px 8px;font-size:10px}
+.sheet td{border-bottom:1px solid #232b1d;padding:6px 8px}
+.sheet td.p{font:700 14px Montserrat,Arial,sans-serif;color:#fff;white-space:nowrap}
+.sheet td.l{color:#8b957f;text-decoration:line-through;white-space:nowrap}
+.sheet td small{color:#9ba790;font-size:11.5px;display:block}
+.sheet td .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:#a9c626;color:#141a11;font:800 11px/20px Montserrat,Arial,sans-serif;text-align:center;margin-right:8px}
+.sheet .tots{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:12px}
+.sheet .tots .n{font-size:12px;color:#9ba790;max-width:580px;max-height:150px;overflow:hidden}
+.sheet .tots .n b{color:#f1f4e8}
+.sheet .box{background:#a9c626;color:#141a11;border-radius:14px;padding:12px 18px;min-width:340px}
+.sheet .box div{display:flex;justify-content:space-between;gap:20px;font-size:13px;font-weight:600}
+.sheet .box .big{font:900 22px Montserrat,Arial,sans-serif;border-top:1px solid #141a1155;margin-top:6px;padding-top:6px}
+.sheet .cards{display:flex;flex-wrap:wrap;gap:10px}
+.sheet .xc{width:calc(50% - 5px);background:#1a2015;border-radius:12px;border-left:4px solid #a9c626;padding:11px 14px;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.sheet .xc b{font:700 14.5px Montserrat,Arial,sans-serif;color:#fff;display:block}
+.sheet .xc small{color:#9ba790;font-size:12px;display:block;margin-top:2px}
+.sheet .xc .pr{text-align:right;white-space:nowrap;font:800 15px Montserrat,Arial,sans-serif;color:#a9c626}
+.sheet .xc .pr small{font:500 11px "Source Sans 3",Arial,sans-serif}
+.sheet .lc{width:calc(33.333% - 7px);background:#1a2015;border-radius:10px;padding:8px 11px}
+.sheet .lc b{font:700 13px Montserrat,Arial,sans-serif;color:#fff}
+.sheet .lc i{font-style:normal;float:right;color:#a9c626;font:700 11.5px Montserrat,Arial,sans-serif}
+.sheet .lc small{display:block;color:#9ba790;font-size:11.5px;margin-top:2px}
+.sheet .pk{flex:1;background:#1a2015;border-radius:14px;border-top:4px solid #a9c626;padding:13px 16px;min-width:0}
+.sheet .pk b{font:800 16px Montserrat,Arial,sans-serif;color:#fff;display:block}
+.sheet .pk small{color:#9ba790;font-size:12px;display:block;margin:3px 0 8px}
+.sheet .pk div{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.sheet .pk div span:last-child{font:800 14px Montserrat,Arial,sans-serif;color:#a9c626}
+.sheet .why{flex:1;border:1px solid #2f3828;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.sheet .why img{width:34px;height:34px}
+.sheet .why b{font:800 14px Montserrat,Arial,sans-serif;color:#fff;display:block}
+.sheet .why span{font-size:12.5px;color:#9ba790}
+.sheet .chipsx{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.sheet .chipsx span{border:1px solid #2f3828;border-radius:99px;padding:4px 12px 4px 8px;font:600 11.5px Montserrat,Arial,sans-serif;display:flex;align-items:center;gap:6px}
+.sheet .chipsx img{width:16px;height:16px}
+.sheet .row{display:flex;gap:10px}
+.sheet .ft{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#8b957f;border-top:1px solid #232b1d;padding-top:9px}
+.sheet .ft span{display:flex;align-items:center;gap:6px}
+.sheet .ft img{width:14px;height:14px;margin-left:10px}
+.sheet .ft img:first-child{margin-left:0}
+.sheet .ft b{color:#f1f4e8;font-weight:600}
+.sheet .lgo{height:28px;width:auto}
+.sheet .nmk{border-left:1px solid #2f3828;padding-left:14px}
+.sheet .sect{margin-top:12px;padding:12px 18px;flex-wrap:nowrap}
+.sheet .ct{display:flex;gap:10px;margin:2px 0 14px}
+.sheet .ct>div{flex:1;display:flex;align-items:center;gap:12px;background:#1a2015;border-radius:14px;padding:10px 14px;border:1px solid #2a3320}
+.sheet .ct span{width:40px;height:40px;border-radius:50%;background:#a9c626;display:flex;align-items:center;justify-content:center;flex:none}
+.sheet .ct img{width:20px;height:20px}
+.sheet .ct small{display:block;font:600 10px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9ba790}
+.sheet .ct b{font:800 16px Montserrat,Arial,sans-serif;color:#fff}
+.sheet .xp{width:calc(25% - 7.5px);background:#1a2015;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:9px}
+.sheet .xp .ph{border-radius:0}
+.sheet .xp .cap{background:#a9c626;color:#141a11;font:800 10.5px/1.25 Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:6px 10px}
+.sheet .xp .pr{padding:7px 10px 0;font:800 14px Montserrat,Arial,sans-serif;color:#a9c626}
+.sheet .xp .pr small{display:block;font:500 11px "Source Sans 3",Arial,sans-serif;color:#9ba790}
+.sheet .xp>small{padding:3px 10px 0;color:#9ba790;font-size:11px}
+.sheet .chipsx .pn{margin-right:0;width:12px;height:19px}
+.sheet .lgl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sheet .lgc{width:calc(33.333% - 5.4px);background:#1a2015;border-radius:12px;padding:9px 12px 10px;border-left:5px solid #a9c626}
+.sheet .lgc .t{display:flex;align-items:center}
+.sheet .lgc b{font:800 14px Montserrat,Arial,sans-serif;color:#fff}
+.sheet .lgc .pn{width:14px;height:22px;margin-right:8px}
+.sheet .lgc .fm{margin-left:10px;gap:8px}
+.sheet .lgc .fm img{height:9px}
+.sheet .lgc .s{display:flex;align-items:center;gap:6px;margin-top:7px}
+.sheet .lgc .s span{background:#a9c626;color:#141a11;border-radius:6px;padding:3px 8px;font:800 10.5px Montserrat,Arial,sans-serif;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.sheet .lgc .s img{width:13px;height:13px}
+.sheet .lgc .s em{font-style:normal;margin-left:auto;font:700 10.5px Montserrat,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9ba790}
+.sheet .lgc .k{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.sheet .lgc .k i{font-style:normal;border:1px solid #3d4a31;border-radius:99px;padding:1px 8px;font-size:10.5px;color:#dbe6b8;white-space:nowrap}
+.sheet .sgp{flex:1;min-width:0;border-radius:10px;background:#1a2015 center/cover no-repeat;display:flex;align-items:flex-end;overflow:hidden}
+.sheet .sgp div{width:100%;background:#0b0f08cc;padding:5px 7px}
+.sheet .sgp b{display:block;font:800 10.5px Montserrat,Arial,sans-serif;color:#fff}
+.sheet .sgp span{font-size:9.5px;color:#c9d7a0}
+.sheet td.tg{font-size:12px;color:#c9d1ba}
+.sheet .lc .pn,.sheet td .pn{width:12px;height:19px}
+.sheet td.fmc,.deck td.fmc{text-align:center;white-space:nowrap}
+.sheet .fm,.deck td .fm{background:none;padding:0;margin:0;gap:12px;justify-content:center}
+.sheet td .fm img{height:12px}
+.deck td .fm img{height:13px}
+.sheet .lc .fm{float:none;margin:0 0 0 8px}
+.sheet .sv{display:inline-block;background:#a9c626;color:#141a11;border-radius:4px 99px 99px 4px;padding:1px 8px 1px 6px;font:800 10px Montserrat,Arial,sans-serif;margin-left:8px;vertical-align:2px}
+.sheet .wk{display:inline-block;border:1.5px solid #a9c626;color:#a9c626;border-radius:99px;padding:2px 10px;font:800 12px Montserrat,Arial,sans-serif;white-space:nowrap}
+.sheet .wk small{display:inline;font:500 10px "Source Sans 3",Arial,sans-serif;color:#c9d7a0}
+.sheet td.l{font-size:12.5px}
+.sheet .lgc .fm{margin-left:10px;gap:8px}
+.sheet .lgc .fm img{height:9px}
+</style>
+<div id="pdfHost" aria-hidden="true"></div>
+
+<style>
+/* Reklam menüsü: müşteriye gösterilen sunum, sabit koyu palet */
+.deck{background:#0f130d;color:#f1f4e8;border-radius:22px;padding:clamp(20px,4vw,48px);display:grid;gap:44px;overflow:auto;position:relative;box-shadow:var(--shadow)}
+.deck:fullscreen{border-radius:0;padding:5vh 6vw}
+.deck .dh{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center}
+@media (max-width:980px){.deck .dh,.deck .cols{grid-template-columns:1fr!important}}
+.deck .dh h1{font:900 clamp(30px,4.4vw,56px)/1.04 var(--display);color:#fff}
+.deck .dh h1 em{font-style:normal;color:#a9c626}
+.deck .dlogo{height:38px;display:block;margin-bottom:18px}
+.deck .xph{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.deck .xph figure{margin:0;background:#1a2015;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.deck .xph .im{aspect-ratio:4/3;background:#10150d center/cover no-repeat}
+.deck .xph figcaption{padding:0 0 12px;display:grid;gap:6px}
+.deck .xph b{background:#a9c626;color:#141a11;font:800 12px/1.25 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:8px 12px}
+.deck .xph i{font-style:normal;font:800 16px var(--display);color:#a9c626;padding:0 12px}
+.deck .xph i small{display:block;font:500 12.5px var(--body);color:#9ba790}
+.deck .xph span{font-size:13px;color:#9ba790;padding:0 12px}
+.deck .eyebrow{font:700 12px var(--display);letter-spacing:.22em;color:#a9c626;text-transform:uppercase;margin-bottom:12px}
+.deck .dh p{font-size:18px;color:#c3cbb4;max-width:52ch;margin:16px 0 0}
+.deck .mosaic{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;aspect-ratio:16/10}
+.deck .mosaic div{border-radius:14px;background:#1a2015 center/cover no-repeat}
+.deck .mosaic div:first-child{grid-row:1/3}
+.deck .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.deck .stats>div{background:linear-gradient(135deg,#1c2414,#151b10);border:1px solid #2a3320;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.deck .stats img{width:38px;height:38px}
+.deck .stats b{display:block;font:900 30px/1.05 var(--display);color:#a9c626}
+.deck .stats span{font:600 11.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#9ba790}
+.deck h2{font:800 24px var(--display);color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.deck h2::before{content:"";width:34px;height:5px;border-radius:3px;background:#a9c626}
+.deck h2 small{font:500 14px var(--body);color:#9ba790}
+.deck .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.deck .gleg i{background:#a9c626;color:#141a11}
+.deck .locs{display:grid;gap:8px}
+.deck .loc{background:#1a2015;border-radius:12px;padding:11px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center}
+.deck .loc em{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#a9c626;color:#141a11;font:800 13px/28px var(--display);text-align:center;font-style:normal}
+.deck .loc b{font:700 15px var(--display);color:#fff}
+.deck .loc i{font-style:normal;color:#a9c626;font:700 13px var(--display);text-align:right}
+.deck .loc span{grid-column:2/4;font-size:13.5px;color:#9ba790}
+.deck table{color:#f1f4e8}
+.deck th{color:#9ba790;border-color:#2f3828}
+.deck td{border-color:#232b1d}
+.deck tr:hover td{background:#ffffff08}
+.deck td b{font:700 15px var(--display);color:#fff;white-space:nowrap}
+.deck td small{display:block;color:#a9c626;font-size:12px;white-space:nowrap}
+.deck .wk{display:inline-block;border:1.5px solid #a9c626;color:#a9c626;border-radius:99px;padding:1px 10px;font:800 12px var(--display);white-space:nowrap}
+.deck .wk i{font:500 11px var(--body);font-style:normal;color:#c9d7a0}
+.deck .tagp{display:inline-block;background:#a9c626;color:#141a11;border-radius:6px 99px 99px 6px;padding:2px 10px 2px 8px;font:800 11px var(--display);margin-left:8px}
+.deck .packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.deck .pack{background:linear-gradient(160deg,#1c2414,#151b10);border:1px solid #2a3320;border-radius:16px;padding:18px 20px;border-top:4px solid #a9c626}
+.deck .pack.hot{background:#a9c626;color:#141a11;border-color:#a9c626}
+.deck .pack h3{font:800 17px var(--display);color:#fff}
+.deck .pack p{margin:4px 0 12px;font-size:13.5px;color:#9ba790}
+.deck .pack dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:14px}
+.deck .pack dd{margin:0;font:800 16px var(--display);color:#a9c626;text-align:right}
+.deck .pack.hot h3,.deck .pack.hot dd{color:#141a11}.deck .pack.hot p{color:#2c3a10}
+.deck .xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.deck .xg div{background:#1a2015;border-radius:12px;border-left:4px solid #a9c626;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}
+.deck .xg b{font:700 15px var(--display);color:#fff}
+.deck .xg span{font-size:13px;color:#9ba790;grid-column:1}
+.deck .xg i{font-style:normal;grid-row:1/3;grid-column:2;text-align:right;font:800 15px var(--display);color:#a9c626;white-space:nowrap}
+.deck .xg i small{display:block;font:500 12px var(--body);color:#9ba790}
+.deck .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.deck .why>div{border:1px solid #2f3828;border-radius:16px;padding:18px;font:800 16px/1.3 var(--display);color:#fff;display:flex;gap:14px;align-items:center}
+.deck .why img{width:42px;height:42px}
+.deck .why span{display:block;font:500 14px var(--body);color:#9ba790;margin-top:2px}
+.deck .tags{display:flex;flex-wrap:wrap;gap:8px}
+.deck .tags span{border:1px solid #2f3828;border-radius:99px;padding:7px 16px 7px 10px;font:600 13px var(--display);display:inline-flex;align-items:center;gap:8px}
+.deck .tags img{width:22px;height:22px}
+.deck .fine{font-size:13px;color:#9ba790;border-top:1px solid #232b1d;padding-top:18px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+.deck .fine b{color:#fff;font:700 15px var(--display);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deck .fine img{width:18px;height:18px}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+// Veritabanı boşken ya da bağlantı yokken kullanılan başlangıç değerleri (yüklemede asla yazılmaz).
+const DEFAULTS={
+  cfg:{networkName:"EGE BÖLGESİ SİNEMA REKLAM AĞI",operator:"PARİBU CINEVERSE",tagline:"Ege'nin en yoğun yaşam merkezlerinde markanızı yüksek dikkat oranıyla hedef kitlenizle buluşturuyoruz.",listPrice:3.5,spot:20,sessions:35,vat:20,bulkHalls:20,bulkDisc:20,phone:"",email:"",terms:"",
+       tiers:[{weeks:1,mode:"pct",disc:0,price:3.5},{weeks:4,mode:"pct",disc:20,price:2.8},{weeks:8,mode:"price",disc:27.14,price:2.55}]},
+  cinemas:[
+    {id:"optimum",name:"Optimum İzmir",city:"İzmir",cat:"B",halls:6,audience:50000,target:"Aileler · Profesyoneller · Orta-Üst Gelir Grubu",lat:38.337,lng:27.134,active:true,order:1},
+    {id:"mavibahce",name:"Mavibahçe",city:"İzmir",cat:"A",halls:7,audience:50000,target:"Üst Gelir Grubu · Beyaz Yakalılar · Aileler",lat:38.4735,lng:27.0745,active:true,order:2},
+    {id:"hilltown",name:"Karşıyaka Hilltown",city:"İzmir",cat:"A",halls:6,audience:25000,target:"Üst Gelir Grubu · Yatırımcılar · Aileler",lat:38.479,lng:27.066,active:true,order:3},
+    {id:"forum-bornova",name:"Forum Bornova",city:"İzmir",cat:"B",halls:7,audience:30000,target:"Öğrenciler · Beyaz Yakalılar · Aileler",lat:38.4499,lng:27.2102,active:true,order:4},
+    {id:"point-bornova",name:"Point Bornova",city:"İzmir",cat:"B",halls:5,audience:23000,target:"Öğrenciler · Gençler · Aileler",lat:38.43053,lng:27.21028,active:true,order:5},
+    {id:"izmir-park",name:"İzmir Park",city:"İzmir",cat:"C",halls:7,audience:25000,target:"Aileler · Orta Gelir Grubu · Gençler",lat:38.40334,lng:27.12943,active:true,order:6},
+    {id:"denizli-sm",name:"Denizli SM",city:"Denizli",cat:"C",halls:7,audience:12000,target:"Aileler · Gençler · Öğrenciler",lat:37.77469,lng:29.08608,active:true,order:7},
+    {id:"bodrum",name:"Bodrum Midtown AVM",city:"Bodrum",cat:"C",halls:7,audience:15000,target:"Turistler · Yazlıkçılar · Üst Gelir Grubu",lat:37.0574,lng:27.35876,active:true,order:8},
+    {id:"adana-m1",name:"Adana M1",city:"Adana",cat:"A",halls:9,audience:50000,target:"Aileler · Profesyoneller · Orta-Üst Gelir Grubu",lat:37.01921,lng:35.24226,active:true,order:9}],
+  extras:[
+    {id:"flyer",name:"Flyer / Bilet Cover Hazır Dağıtım",w1:30000,w4:96000,active:true,order:1},
+    {id:"fuaye",name:"Fuaye Alanı Corner-Vitrin",w1:null,w4:null,active:true,order:2},
+    {id:"stant",name:"Stant Hazır Kullanımı",w1:null,w4:null,active:true,order:3},
+    {id:"urun",name:"Ürün Dağıtımı",w1:null,w4:null,active:true,order:4},
+    {id:"cutout",name:"Gişe Önü Cut-Out",w1:null,w4:null,active:true,order:5},
+    {id:"dijital-raket",name:"Dijital Raket",w1:null,w4:null,active:true,order:6},
+    {id:"raket",name:"Raket",w1:null,w4:null,active:true,order:7},
+    {id:"gise-ekran",name:"Gişe Büfe Dijital Ekran",w1:null,w4:null,active:true,order:8}]
+};
+// Harita altlıkları: görselin sol üst köşesi ve kapsadığı derece aralığı (yaklaşık hizalama)
+const TR={src:"img/tr.jpg",lon0:24.72,lonSpan:13.876,lat0:41.801,latSpan:7.201,kx:59.3,ky:58.3};
+const IZ={src:"img/izmir.jpg",lon0:26.981,lonSpan:0.2816,lat0:38.496,latSpan:0.1852,kx:3551,ky:4530};
+const CITY={"izmir":[27.14,38.42],"denizli":[29.09,37.78],"bodrum":[27.43,37.04],"adana":[35.32,37.0],"manisa":[27.43,38.61],"aydin":[27.84,37.85],"mugla":[28.36,37.22],"kusadasi":[27.26,37.86],"cesme":[26.30,38.32],"marmaris":[28.27,36.85],"fethiye":[29.11,36.62],"didim":[27.26,37.37],"usak":[29.41,38.68],"akhisar":[27.84,38.92],"bergama":[27.18,39.12],"ayvalik":[26.69,39.31],"nazilli":[28.32,37.91],"soke":[27.41,37.75],"odemis":[27.97,38.23],"turgutlu":[27.70,38.50],"salihli":[28.14,38.48],"milas":[27.78,37.32],"edremit":[27.02,39.59],"antalya":[30.71,36.89],"mersin":[34.64,36.80],"isparta":[30.55,37.76],"burdur":[30.29,37.72],"konya":[32.49,37.87],"balikesir":[27.89,39.65],"bursa":[29.06,40.19],"istanbul":[28.98,41.01],"ankara":[32.85,39.93],"eskisehir":[30.52,39.78],"kutahya":[29.98,39.42],"afyon":[30.54,38.76],"afyonkarahisar":[30.54,38.76],"hatay":[36.16,36.20],"antakya":[36.16,36.20],"gaziantep":[37.38,37.07],"kayseri":[35.49,38.72],"alanya":[32.00,36.54],"tarsus":[34.89,36.92],"osmaniye":[36.25,37.07]};
+const SEGS=[["aileler","Aileler",/aile/],["profesyoneller","Beyaz yakalılar",/beyaz yaka|profesyonel/],["ogrenciler","Öğrenciler ve gençler",/ogrenci|genc/],["turistler","Turistler",/turist|yazlikci/],["premium","Üst gelir grubu",/ust gelir|yatirimci/]];
+const SECT=[["saglik","Sağlık"],["otomotiv","Otomotiv"],["egitim","Eğitim"],["gayrimenkul","Gayrimenkul"],["turizm","Turizm"],["yeme","Yeme İçme"],["perakende","Perakende"]];
+const S={media:{},mediaIds:{},assets:null,db:null,dl:null,online:false,cfg:null,cinemas:[],extras:[],offers:[],got:{cfg:false},stale:false,canWrite:true,empty:false,viewSpot:null};
+let draft={customer:"",spot:null,weeks:4,sel:null,ex:{},disc:0,note:""};
+try{const d=JSON.parse(localStorage.getItem("teklif-taslak")||"null");if(d&&typeof d==="object")draft=Object.assign(draft,d)}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem("teklif-taslak",JSON.stringify(draft))}catch(e){}};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl=v=>esc(v).replace(/\n/g,"<br>");
+const num=v=>{const n=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
+const nfmt=n=>Math.round(n).toLocaleString("tr-TR");
+const tl=n=>nfmt(n)+" TL";
+const pct=x=>"%"+(Math.round(x*1000)/10).toLocaleString("tr-TR");
+const dec=n=>Number(n).toLocaleString("tr-TR",{maximumFractionDigits:3});
+const fold=s=>String(s||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
+const slug=s=>fold(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"kayit";
+const newId=n=>slug(n)+"-"+Math.random().toString(36).slice(2,7);
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3400)}
+
+const cfg=()=>S.cfg||DEFAULTS.cfg;
+const tp=t=>t.mode==="pct"?num(cfg().listPrice)*(1-num(t.disc)/100):num(t.price);   // kademenin saniye fiyatı
+const tiers=()=>[...(cfg().tiers||[])].sort((a,b)=>a.weeks-b.weeks);
+const active=()=>S.cinemas.filter(c=>c.active!==false);
+const unit=(spot)=>num(spot||cfg().spot)*num(cfg().sessions);
+const mult=c=>num(c.mult)>0?num(c.mult):1;
+const listW=(c,spot)=>num(cfg().listPrice)*unit(spot)*num(c.halls)*mult(c);
+const tierTotal=(c,t,spot)=>tp(t)*unit(spot)*num(c.halls)*num(t.weeks)*mult(c);
+const advOf=t=>{const lp=num(cfg().listPrice);return lp?1-tp(t)/lp:0};
+const coord=c=>(num(c.lat)&&num(c.lng))?[num(c.lng),num(c.lat)]:(CITY[fold(c.city)]||null);
+function byCity(a){const m={};a.forEach(c=>{const k=c.city||"Diğer";m[k]=m[k]||{city:k,h:0,a:0,n:0,list:[]};m[k].h+=num(c.halls);m[k].a+=num(c.audience);m[k].n++;m[k].list.push(c)});return Object.values(m).sort((x,y)=>y.h-x.h)}
+const sumH=a=>a.reduce((s,c)=>s+num(c.halls),0),sumA=a=>a.reduce((s,c)=>s+num(c.audience),0);
+
+/* ---------- veri yazma ---------- */
+async function put(col,id,data){
+  if(!S.online){const a=S[col],i=a.findIndex(x=>x.id===id);const row=Object.assign({id},data);if(i>=0)a[i]=row;else a.push(row);sortAll();persist();render();return true}
+  try{await S.db.collection(col).doc(id).set(data);return true}catch(e){writeErr(e);return false}
+}
+async function del(col,id){
+  if(!S.online){S[col]=S[col].filter(x=>x.id!==id);persist();render();return}
+  try{await S.db.collection(col).doc(id).delete()}catch(e){writeErr(e)}
+}
+async function putCfg(c){
+  if(!S.online){S.cfg=c;persist();render();return true}
+  try{await S.db.doc("config/main").set(c);return true}catch(e){writeErr(e);return false}
+}
+function writeErr(e){
+  if(e&&e.code==="invalid_argument"){S.canWrite=false;document.body.classList.add("ro");toast("Bu panelde değişiklik yapma yetkiniz yok. Sahibinden Katkıda Bulunan yetkisi isteyin.")}
+  else toast("Kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin.")
+}
+const sortAll=()=>{S.cinemas.sort((a,b)=>num(a.order)-num(b.order));S.extras.sort((a,b)=>num(a.order)-num(b.order))};
+const strip=o=>{const c=Object.assign({},o);delete c.id;return c};
+const cl=()=>JSON.parse(JSON.stringify(cfg()));
+
+/* ---------- pencereler ---------- */
+function openForm(title,fields,vals,onSave,wire){
+  const f=$("#dlgForm");
+  f.innerHTML="<h3>"+esc(title)+"</h3><div class='form'>"+fields.map(x=>{
+    const v=vals[x.k]??"";
+    const inp=x.opts?"<select id='f_"+x.k+"'>"+x.opts.map(o=>"<option"+(String(o)===String(v)?" selected":"")+">"+esc(o)+"</option>").join("")+"</select>"
+      :x.ta?"<textarea id='f_"+x.k+"' placeholder=\""+esc(x.ph||"")+"\">"+esc(v)+"</textarea>"
+      :"<input id='f_"+x.k+"' "+(x.n?"inputmode='decimal'":"")+" value=\""+esc(x.raw?String(v).replace(".",","):x.n&&v!==""?dec(v).replace(/\./g,""):v)+"\" "+(x.req?"required":"")+" placeholder=\""+esc(x.ph||"")+"\">";
+    return "<label class='f"+(x.wide||x.ta?" wide":"")+"'>"+esc(x.label)+inp+"</label>"}).join("")+
+    "</div><div class='sub' id='dlgHint' style='margin-top:10px'></div><div class='dfoot'><button type='button' class='btn' id='dlgX'>Vazgeç</button><button class='btn pri' value='ok'>Kaydet</button></div>";
+  $("#dlgX").onclick=()=>$("#dlg").close();
+  f.onsubmit=ev=>{ev.preventDefault();const o={};fields.forEach(x=>{const r=$("#f_"+x.k).value.trim();o[x.k]=x.n?(r===""&&x.nullable?null:num(r)):r});$("#dlg").close();onSave(o)};
+  if(wire)wire(k=>$("#f_"+k));
+  $("#dlg").showModal();
+}
+function ask(msg,yes,onYes){
+  const f=$("#dlgForm");
+  f.innerHTML="<h3>"+esc(msg)+"</h3><div class='dfoot'><button type='button' class='btn' id='dlgX'>Vazgeç</button><button class='btn pri' value='ok'>"+esc(yes)+"</button></div>";
+  $("#dlgX").onclick=()=>$("#dlg").close();
+  f.onsubmit=ev=>{ev.preventDefault();$("#dlg").close();onYes()};
+  $("#dlg").showModal();
+}
+const fitRO=new ResizeObserver(es=>es.forEach(e=>{const s=e.target.firstElementChild;if(s)s.style.transform="scale("+e.target.clientWidth/1123+")"}));
+function mount(el,html){el.innerHTML=html;fitRO.observe(el);if(el.firstElementChild)el.firstElementChild.style.transform="scale("+el.clientWidth/1123+")"}
+function showBig(title,pages){
+  $("#bigTitle").textContent=title+" ("+pages.length+" sayfa)";
+  const host=$("#bigPages");host.innerHTML=pages.map(()=>"<div class='prevwrap'></div>").join("");
+  $("#big").showModal();
+  [...host.children].forEach((w,i)=>mount(w,pages[i]));
+}
+$("#bigX").onclick=()=>$("#big").close();
+
+/* ---------- görseller ---------- */
+const COLS=["var(--accent)","#e3a13c","#4f9bd9","#c06bd0","#7f8c72","#d9655a"];
+function donut(parts,center,sub){
+  const C=2*Math.PI*52,tot=parts.reduce((s,p)=>s+p.v,0)||1;let acc=0;
+  let s="<svg viewBox='0 0 140 140' width='150' height='150' class='chart' role='img'><circle cx='70' cy='70' r='52' fill='none' stroke='var(--accent-soft)' stroke-width='18'/>";
+  parts.forEach((p,i)=>{const len=p.v/tot*C;s+="<circle cx='70' cy='70' r='52' fill='none' stroke='"+COLS[i%6]+"' stroke-width='18' stroke-dasharray='"+len.toFixed(2)+" "+(C-len).toFixed(2)+"' stroke-dashoffset='"+(-acc).toFixed(2)+"' transform='rotate(-90 70 70)'/>";acc+=len});
+  return s+"<text class='v' x='70' y='68' text-anchor='middle' style='font-size:22px'>"+esc(center)+"</text><text x='70' y='86' text-anchor='middle'>"+esc(sub)+"</text></svg>";
+}
+/* ---------- görünümler ---------- */
+const VIEWS={panel:vPanel,lokasyonlar:vCinemas,fiyatlar:vPrices,teklif:vOffer,sunum:vDeck,medya:vMedia};
+function route(){const h=location.hash.replace("#","");return VIEWS[h]?h:"panel"}
+function render(){
+  if(document.fullscreenElement&&route()==="sunum"){return vDeck()}
+  const r=route();
+  document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));
+  $("#brandName").textContent=cfg().networkName||"SİNEMA REKLAM AĞI";const bl=$(".blogo");if(bl&&bl.getAttribute("src")!==U("logo"))bl.src=U("logo");
+  let n="";
+  if(!S.online&&S.offline&&!S.local)n+="<div class='note warn'>Veritabanına ulaşılamıyor. Örnek verilerle çalışıyorsunuz; yaptığınız değişiklikler kaydedilmez.</div>";
+  if(S.stale)n+="<div class='note warn'>Veriler henüz doğrulanamadı; gördükleriniz güncel olmayabilir.</div>";
+  if(S.online&&S.empty)n+="<div class='note'>Bu panelde henüz veri yok. <button class='btn sm pri w' id='seedBtn'>Örnek ağı yükle</button></div>";
+  let hid=false;try{hid=localStorage.getItem("guncelleme-3")==="gizli"}catch(e){}
+  const addC=DEFAULTS.cinemas.filter(d=>d.id==="adana-m1"&&!S.cinemas.some(c=>c.id===d.id||fold(c.name)===fold(d.name)));
+  const OLDC={"optimum":[38.337,27.137],"mavibahce":[38.474,27.074],"hilltown":[38.482,27.058],"forum-bornova":[38.449,27.212],"point-bornova":[38.464,27.203],"izmir-park":[38.433,27.165],"adana-m1":[36.992,35.262]};
+  const addP=DEFAULTS.cinemas.filter(d=>d.lat&&S.cinemas.some(c=>c.id===d.id&&(!num(c.lat)||(OLDC[c.id]&&Math.abs(num(c.lat)-OLDC[c.id][0])<1e-4&&Math.abs(num(c.lng)-OLDC[c.id][1])<1e-4&&(Math.abs(num(c.lat)-d.lat)>1e-4||Math.abs(num(c.lng)-d.lng)>1e-4)))));
+  if(S.online&&!S.empty&&S.canWrite&&!hid&&S.got.cinemas&&(addC.length||addP.length))n+="<div class='note w'>Hazır güncelleme: "+[addC.length?"Adana M1 lokasyonu (9 salon, 50.000+ seyirci)":"",addP.length?addP.length+" lokasyonun adresine göre düzeltilmiş harita konumu":""].filter(Boolean).join(" ve ")+". <button class='btn sm pri' id='upBtn'>Panele ekle</button> <button class='btn sm' id='upHide'>Gizle</button></div>";
+  $("#notes").innerHTML=n;
+  const ub=$("#upBtn");if(ub)ub.onclick=async()=>{ub.disabled=true;for(const d of addC)await put("cinemas",d.id,strip(d));for(const d of addP){const c=S.cinemas.find(x=>x.id===d.id);if(c)await put("cinemas",c.id,Object.assign(strip(c),{lat:d.lat,lng:d.lng}))}toast("Güncelleme panele eklendi.")};
+  const uh=$("#upHide");if(uh)uh.onclick=()=>{try{localStorage.setItem("guncelleme-3","gizli")}catch(e){}render()};
+  const sb=$("#seedBtn");if(sb)sb.onclick=seed;
+  VIEWS[r]();
+}
+async function seed(){
+  await putCfg(DEFAULTS.cfg);
+  for(const c of DEFAULTS.cinemas)await put("cinemas",c.id,strip(c));
+  for(const x of DEFAULTS.extras)await put("extras",x.id,strip(x));
+  toast("Örnek ağ yüklendi.");
+}
+const head=(t,p,btn)=>"<div class='head'><div><h1>"+t+"</h1><p>"+p+"</p></div>"+(btn?"<div class='tools'>"+btn+"</div>":"")+"</div>";
+const spotSeg=cur=>"<div class='seg' role='group' aria-label='Spot süresi'>"+[...new Set([10,15,20,30,num(cfg().spot)])].sort((a,b)=>a-b).map(s=>"<button data-spot='"+s+"' aria-pressed='"+(s===cur)+"'>"+s+" sn</button>").join("")+"</div>";
+
+function vCinemas(){
+  let h=head("Lokasyonlar","Ağdaki sinemalar. Pasif yapılan lokasyon panel toplamlarına, sunuma ve tekliflere girmez; silinen kalıcı olarak kalkar.","<button class='btn pri w' id='addC'>+ Lokasyon ekle</button>");
+  h+="<div class='card'><div class='tw'><table><tr><th>Aktif</th><th>Sinema</th><th>Şehir</th><th>Kat.</th><th class='r'>Salon</th><th class='r'>Aylık seyirci</th>"+tiers().map(t=>"<th class='r'>"+dec(t.weeks)+" hafta</th>").join("")+"<th></th></tr>"+
+    (S.cinemas.length?S.cinemas.map(c=>"<tr class='"+(c.active===false?"off-row":"")+"'><td><input type='checkbox' class='sw' data-tg='"+esc(c.id)+"' "+(c.active!==false?"checked":"")+" "+(S.canWrite?"":"disabled")+" aria-label='Aktif'></td><td><div class='nm'>"+(c.active!==false?pinI(c):"")+esc(c.name)+fmt(c)+"</div><div class='sub'>"+esc(c.target)+(c.note?"<br>"+nl(c.note):"")+"</div></td><td>"+esc(c.city)+"</td><td><span class='pill'>"+esc(c.cat||"-")+"</span></td><td class='r'>"+nfmt(c.halls)+"</td><td class='r'>"+nfmt(c.audience)+"+</td>"+
+      tiers().map(t=>"<td class='r'>"+tl(tierTotal(c,t))+"</td>").join("")+
+      "<td><div class='acts w'><button class='btn sm' data-ed='"+esc(c.id)+"'>Düzenle</button><button class='btn sm danger' data-rm='"+esc(c.id)+"'>Sil</button></div></td></tr>").join("")
+      :"<tr><td colspan='9'><div class='empty'>Henüz lokasyon yok.</div></td></tr>")+"</table></div></div>";
+  $("#view").innerHTML=h;
+  const byId=id=>S.cinemas.find(c=>c.id===id);
+  $("#addC").onclick=()=>openForm("Lokasyon ekle",CF,{cat:"B",city:"İzmir"},o=>put("cinemas",newId(o.name),Object.assign(o,{active:true,order:Date.now()})));
+  $("#view").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{const c=byId(b.dataset.ed);openForm("Lokasyonu düzenle",CF,Object.assign({},c,{formats:fmtKeys(c).map(k=>FMT[k]).join(", ")}),o=>put("cinemas",c.id,Object.assign(strip(c),o)))});
+  $("#view").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const c=byId(b.dataset.rm);ask("“"+c.name+"” silinsin mi?","Sil",()=>del("cinemas",c.id))});
+  $("#view").querySelectorAll("[data-tg]").forEach(b=>b.onchange=()=>{const c=byId(b.dataset.tg);put("cinemas",c.id,Object.assign(strip(c),{active:b.checked}))});
+}
+
+const PF=[{k:"networkName",label:"Ağ adı (başlık)",wide:1},{k:"operator",label:"İşletme adı"},{k:"listPrice",label:"Liste saniye fiyatı (TL)",n:1},{k:"spot",label:"Varsayılan spot süresi (sn)",n:1},{k:"sessions",label:"Haftalık seans (salon başına)",n:1},{k:"vat",label:"KDV oranı (%)",n:1},{k:"bulkHalls",label:"Salon/film toplu alım eşiği (salon)",n:1},{k:"bulkDisc",label:"Toplu alım indirimi (%)",n:1},{k:"phone",label:"İletişim telefonu"},{k:"email",label:"İletişim e-postası"},{k:"tagline",label:"Sunum tanıtım cümlesi",ta:1},{k:"terms",label:"Genel koşullar ve açıklamalar (her teklif PDF'inde ve sunumda görünür)",ta:1,ph:"Örn. Fiyatlara prodüksiyon dahil değildir. Reklam filmi yayından 5 iş günü önce teslim edilmelidir."}];
+const XF=[{k:"name",label:"Paket adı",req:1,wide:1},{k:"w1",label:"1 hafta fiyatı (TL), boş: teklif üzerine",n:1,nullable:1},{k:"w4",label:"4 hafta fiyatı (TL), boş: teklif üzerine",n:1,nullable:1},{k:"desc",label:"Açıklama (teklifte ve sunumda görünür)",ta:1,ph:"Örn. Seçilecek 1 lokasyonda, gişe önünde hazır dağıtım"}];
+const TF=[{k:"weeks",label:"Süre (hafta)",n:1,req:1},{k:"disc",label:"Listeye göre indirim (%)",n:1},{k:"price",label:"Saniye fiyatı (TL)",n:1}];
+function tierForm(title,t,old){
+  let mode=t.mode||"price";const lp=num(cfg().listPrice);
+  const init={weeks:t.weeks,disc:Math.round((t.mode==="pct"?num(t.disc):(lp?(1-num(t.price)/lp)*100:0))*100)/100,price:Math.round(tp(t)*1000)/1000};
+  openForm(title,TF,init,o=>{
+    if(o.weeks<=0)return toast("Süre en az 1 hafta olmalı.");
+    const n=cl();n.tiers=(n.tiers||[]).filter(x=>x.weeks!==old&&x.weeks!==o.weeks);
+    n.tiers.push({weeks:o.weeks,mode,disc:mode==="pct"?o.disc:Math.round((lp?(1-o.price/lp)*100:0)*100)/100,price:mode==="pct"?Math.round(lp*(1-o.disc/100)*1000)/1000:o.price});putCfg(n)},
+  el=>{const hint=()=>{$("#dlgHint").textContent=mode==="pct"?"Yüzde sabit: liste fiyatı ("+dec(lp)+" TL/sn) değişirse bu kademenin saniye fiyatı kendiliğinden güncellenir.":"Fiyat sabit: liste fiyatı değişse de bu kademe "+el("price").value+" TL/sn kalır; yüzde ona göre hesaplanır."};
+    el("disc").oninput=()=>{mode="pct";el("price").value=dec(Math.round(lp*(1-num(el("disc").value)/100)*1000)/1000);hint()};
+    el("price").oninput=()=>{mode="price";el("disc").value=dec(Math.round((lp?(1-num(el("price").value)/lp)*100:0)*100)/100);hint()};hint()});
+}
+function vPrices(){
+  const c=cfg();
+  let h=head("Fiyatlar ve Paketler","Bütün fiyatlar tek formülden çıkar: saniye fiyatı × spot süresi × haftalık seans × salon × hafta. Buradaki bir değişiklik panelin tamamına yansır.");
+  h+="<div class='grid two'><div class='card'><h2>Hesap parametreleri</h2><table>"+
+    [["Liste saniye fiyatı",dec(c.listPrice)+" TL"],["Varsayılan spot süresi",dec(c.spot)+" sn"],["Haftalık seans",dec(c.sessions)+" (salon başına)"],["KDV",pct(num(c.vat)/100)],["Salon / film toplu alım",dec(c.bulkHalls)+"+ salonda "+pct(num(c.bulkDisc)/100)],["İletişim",[c.phone,c.email].filter(Boolean).map(esc).join(" · ")||"<span class='sub'>girilmedi</span>"]]
+      .map(r=>"<tr><td class='sub'>"+r[0]+"</td><td class='r nm'>"+r[1]+"</td></tr>").join("")+
+    "</table><p class='sub' style='margin:12px 0 0'><b>Genel koşullar:</b> "+(c.terms?nl(c.terms):"girilmedi")+"</p><div class='dfoot w'><button class='btn pri' id='edP'>Parametreleri ve açıklamaları düzenle</button></div></div>";
+  h+="<div class='card'><h2>Süre kademeleri <small>yüzde ya da saniye fiyatı ile</small></h2><div class='tw'><table><tr><th>Süre</th><th class='r'>İndirim</th><th class='r'>Sn fiyatı</th><th>Bağlı</th><th class='r'>1 salon toplam</th><th></th></tr>"+
+    tiers().map(t=>{const adv=advOf(t);return "<tr><td class='nm'>"+dec(t.weeks)+" hafta</td><td class='r'>"+(adv>0.0005?"<span class='pill save'>-"+pct(adv)+"</span>":adv<-0.0005?"<span class='pill off'>+"+pct(-adv)+"</span>":"<span class='pill off'>liste</span>")+"</td><td class='r'>"+dec(Math.round(tp(t)*1000)/1000)+" TL</td><td><span class='sub'>"+(t.mode==="pct"?"yüzdeye":"fiyata")+"</span></td><td class='r'>"+tl(tp(t)*unit()*t.weeks)+"</td><td><div class='acts w'><button class='btn sm' data-te='"+t.weeks+"'>Düzenle</button><button class='btn sm danger' data-tr='"+t.weeks+"'>Sil</button></div></td></tr>"}).join("")+
+    "</table></div><p class='sub' style='margin:10px 0 0'>Yüzdeye bağlı kademe, liste fiyatı değişince kendiliğinden yeniden hesaplanır. Fiyata bağlı kademe sabit kalır.</p><div class='dfoot w'><button class='btn' id='addT'>+ Kademe ekle</button></div></div></div>";
+  h+="<div class='card' style='margin-top:16px'><h2>Perde hariç paketler <small>1 lokasyon için</small></h2><div class='tw'><table><tr><th>Aktif</th><th>Paket</th><th class='r'>1 hafta</th><th class='r'>4 hafta</th><th></th></tr>"+
+    (S.extras.length?S.extras.map(x=>"<tr class='"+(x.active===false?"off-row":"")+"'><td><input type='checkbox' class='sw' data-xt='"+esc(x.id)+"' "+(x.active!==false?"checked":"")+" "+(S.canWrite?"":"disabled")+" aria-label='Aktif'></td><td><div class='nm'>"+esc(x.name)+"</div>"+(x.desc?"<div class='sub'>"+nl(x.desc)+"</div>":"")+"</td><td class='r'>"+(x.w1==null?"<span class='sub'>teklif üzerine</span>":tl(x.w1))+"</td><td class='r'>"+(x.w4==null?"<span class='sub'>teklif üzerine</span>":tl(x.w4))+"</td><td><div class='acts w'><button class='btn sm' data-xe='"+esc(x.id)+"'>Düzenle</button><button class='btn sm danger' data-xr='"+esc(x.id)+"'>Sil</button></div></td></tr>").join("")
+      :"<tr><td colspan='5'><div class='empty'>Henüz paket yok.</div></td></tr>")+
+    "</table></div><div class='dfoot w'><button class='btn' id='addX'>+ Paket ekle</button></div></div>";
+  $("#view").innerHTML=h;
+  $("#edP").onclick=()=>openForm("Parametreler ve açıklamalar",PF,c,o=>putCfg(Object.assign(cl(),o)));
+  $("#addT").onclick=()=>tierForm("Kademe ekle",{weeks:"",mode:"pct",disc:0},null);
+  $("#view").querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>{const w=num(b.dataset.te);tierForm(dec(w)+" hafta kademesi",tiers().find(x=>x.weeks===w),w)});
+  $("#view").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const w=num(b.dataset.tr);if(tiers().length<2)return toast("En az bir kademe kalmalı.");ask(dec(w)+" hafta kademesi silinsin mi?","Sil",()=>{const n=cl();n.tiers=n.tiers.filter(t=>t.weeks!==w);putCfg(n)})});
+  const xById=id=>S.extras.find(x=>x.id===id);
+  $("#addX").onclick=()=>openForm("Paket ekle",XF,{},o=>put("extras",newId(o.name),Object.assign(o,{active:true,order:Date.now()})));
+  $("#view").querySelectorAll("[data-xe]").forEach(b=>b.onclick=()=>{const x=xById(b.dataset.xe);openForm("Paketi düzenle",XF,x,o=>put("extras",x.id,Object.assign(strip(x),o)))});
+  $("#view").querySelectorAll("[data-xr]").forEach(b=>b.onclick=()=>{const x=xById(b.dataset.xr);ask("“"+x.name+"” silinsin mi?","Sil",()=>del("extras",x.id))});
+  $("#view").querySelectorAll("[data-xt]").forEach(b=>b.onchange=()=>{const x=xById(b.dataset.xt);put("extras",x.id,Object.assign(strip(x),{active:b.checked}))});
+}
+
+/* ---------- baskı sayfaları ---------- */
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+const offerNo=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return "TKL-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())};
+
+/* ---------- teklif ---------- */
+function calc(){
+  const a=active(); if(!draft.sel){draft.sel={};a.forEach(c=>draft.sel[c.id]=true)}
+  const spot=num(draft.spot)||num(cfg().spot);
+  const tier=tiers().find(t=>t.weeks===num(draft.weeks))||tiers()[0]||{weeks:1,mode:"price",price:cfg().listPrice};
+  const rows=a.filter(c=>draft.sel[c.id]).map(c=>({c,list:listW(c,spot)*tier.weeks,net:tierTotal(c,tier,spot)}));
+  const xs=S.extras.filter(x=>x.active!==false&&draft.ex[x.id]).map(x=>{const d=num(draft.ex[x.id])===4?4:1;return{x,dur:d,price:d===4?x.w4:x.w1}});
+  const list=rows.reduce((s,r)=>s+r.list,0),net=rows.reduce((s,r)=>s+r.net,0),xt=xs.reduce((s,r)=>s+num(r.price),0);
+  const sub=net+xt,disc=sub*Math.min(100,Math.max(0,num(draft.disc)))/100,total=sub-disc,vat=total*num(cfg().vat)/100;
+  return{spot,tier,rows,xs,list,net,xt,sub,disc,total,vat,halls:rows.reduce((s,r)=>s+num(r.c.halls),0),aud:rows.reduce((s,r)=>s+num(r.c.audience),0)};
+}
+function vOffer(){
+  const k=calc(),a=active(),cities=[...new Set(a.map(c=>c.city))];
+  let h=head("Teklif Hazırla","Müşteriyi yazın, lokasyonları ve süreyi seçin. Sağdaki özet ve PDF önizlemesi her değişiklikte güncellenir.");
+  h+="<div class='grid offer'><div class='grid'><div class='card'><h2>Kampanya</h2><div class='form'>"+
+    "<label class='f wide'>Müşteri / marka<input id='oCust' value=\""+esc(draft.customer)+"\" placeholder='Örn. Ege Koleji'></label>"+
+    "<label class='f'>Spot süresi (sn)<input id='oSpot' inputmode='decimal' value=\""+esc(k.spot)+"\"></label>"+
+    "<label class='f'>Yayın süresi<select id='oWeeks'>"+tiers().map(t=>"<option value='"+t.weeks+"'"+(t.weeks===k.tier.weeks?" selected":"")+">"+dec(t.weeks)+" hafta"+(advOf(t)>0.0005?" (-"+pct(advOf(t))+")":"")+"</option>").join("")+"</select></label>"+
+    "<label class='f'>Ek indirim (%)<input id='oDisc' inputmode='decimal' value=\""+esc(draft.disc||0)+"\"></label>"+
+    "<label class='f wide'>Bu teklife özel açıklama (PDF'te görünür)<textarea id='oNote' placeholder='Örn. Yayın başlangıcı 15 Ocak. Reklam filmi müşteri tarafından teslim edilecektir.'>"+esc(draft.note)+"</textarea></label></div></div>"+
+    "<div class='card'><h2>Lokasyonlar</h2><div class='quick'><button class='btn sm' data-q='all'>Tümü</button>"+cities.map(c=>"<button class='btn sm' data-q=\""+esc(c)+"\">"+esc(c)+"</button>").join("")+"<button class='btn sm' data-q='none'>Temizle</button></div><div class='pick'>"+
+    (a.length?a.map(c=>"<label><input type='checkbox' data-c='"+esc(c.id)+"' "+(draft.sel[c.id]?"checked":"")+"><span><b>"+esc(c.name)+"</b> <span class='sub'>"+esc(c.city)+" · "+num(c.halls)+" salon · "+nfmt(c.audience)+"+</span></span><span class='nm' data-cp='"+esc(c.id)+"'></span></label>").join(""):"<div class='empty'>Aktif lokasyon yok.</div>")+"</div></div>"+
+    "<div class='card'><h2>Perde hariç paketler <small>PDF'te ayrı sayfada</small></h2><div class='pick'>"+
+    (S.extras.filter(x=>x.active!==false).map(x=>"<label><input type='checkbox' data-x='"+esc(x.id)+"' "+(draft.ex[x.id]?"checked":"")+"><span><b>"+esc(x.name)+"</b>"+(x.desc?"<br><span class='sub'>"+nl(x.desc)+"</span>":"")+"</span><select data-xd='"+esc(x.id)+"' aria-label='Süre'><option value='1'"+(num(draft.ex[x.id])!==4?" selected":"")+">1 hafta · "+(x.w1==null?"teklif üzerine":tl(x.w1))+"</option><option value='4'"+(num(draft.ex[x.id])===4?" selected":"")+">4 hafta · "+(x.w4==null?"teklif üzerine":tl(x.w4))+"</option></select></label>").join("")||"<div class='empty'>Aktif paket yok.</div>")+"</div></div></div>"+
+    "<div class='card sum'><h2>Teklif özeti</h2><div id='oSum'></div><button class='prevwrap' id='oPrev' aria-label='Önizlemeyi büyüt'></button><div class='sub' id='oPages' style='margin:0 0 12px'></div><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn pri' id='oPdf'>PDF indir</button><button class='btn' id='oBig'>Önizlemeyi büyüt</button><button class='btn w' id='oSave'>Teklifi kaydet</button></div></div></div>";
+  h+="<div class='card' style='margin-top:16px'><h2>Kayıtlı teklifler</h2><div class='tw'><table><tr><th>Teklif no</th><th>Müşteri</th><th>Kapsam</th><th class='r'>Toplam (KDV hariç)</th><th></th></tr>"+
+    (S.offers.length?S.offers.map(o=>"<tr><td class='sub'>"+esc(o.no)+"</td><td class='nm'>"+esc(o.customer||"Adsız")+"</td><td>"+esc(o.scope||"")+"</td><td class='r nm'>"+tl(num(o.total))+"</td><td><div class='acts'><button class='btn sm' data-ol='"+esc(o.id)+"'>Aç</button><button class='btn sm danger w' data-or='"+esc(o.id)+"'>Sil</button></div></td></tr>").join("")
+      :"<tr><td colspan='5'><div class='empty'>Kaydedilmiş teklif yok. Hazırladığınız teklifi kaydederseniz ekibiniz de burada görür.</div></td></tr>")+"</table></div></div>";
+  $("#view").innerHTML=h;
+  const V=$("#view"),upd=()=>{saveDraft();offerOut()};
+  $("#oCust").oninput=e=>{draft.customer=e.target.value;upd()};
+  $("#oSpot").oninput=e=>{draft.spot=num(e.target.value)||null;upd()};
+  $("#oWeeks").onchange=e=>{draft.weeks=num(e.target.value);upd()};
+  $("#oDisc").oninput=e=>{draft.disc=num(e.target.value);upd()};
+  $("#oNote").oninput=e=>{draft.note=e.target.value;upd()};
+  V.querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{draft.sel[b.dataset.c]=b.checked;upd()});
+  V.querySelectorAll("[data-x]").forEach(b=>b.onchange=()=>{if(b.checked)draft.ex[b.dataset.x]=num(V.querySelector("[data-xd='"+b.dataset.x+"']").value);else delete draft.ex[b.dataset.x];upd()});
+  V.querySelectorAll("[data-xd]").forEach(b=>b.onchange=()=>{if(draft.ex[b.dataset.xd]){draft.ex[b.dataset.xd]=num(b.value);upd()}});
+  V.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;draft.sel={};a.forEach(c=>{if(q==="all"||c.city===q)draft.sel[c.id]=true});saveDraft();vOffer()});
+  const name=()=>"Teklif - "+(draft.customer||"Reklam Ağı");
+  $("#oPdf").onclick=e=>makePdf(e.currentTarget,sheets(calc()),name());
+  $("#oBig").onclick=$("#oPrev").onclick=()=>showBig("Teklif önizlemesi",sheets(calc()));
+  $("#oSave").onclick=saveOffer;
+  V.querySelectorAll("[data-ol]").forEach(b=>b.onclick=()=>{const o=S.offers.find(x=>x.id===b.dataset.ol);if(o&&o.draft){draft=JSON.parse(JSON.stringify(o.draft));saveDraft();vOffer();window.scrollTo(0,0);toast("Teklif açıldı. Fiyatlar güncel parametrelerle yeniden hesaplandı.")}});
+  V.querySelectorAll("[data-or]").forEach(b=>b.onclick=()=>{const o=S.offers.find(x=>x.id===b.dataset.or);ask("“"+(o.customer||"Adsız")+"” teklifi silinsin mi?","Sil",()=>del("offers",o.id))});
+  offerOut();
+}
+function offerOut(){
+  const k=calc(),adv=k.list?1-k.net/k.list:0;
+  document.querySelectorAll("[data-cp]").forEach(e=>{const c=S.cinemas.find(x=>x.id===e.dataset.cp);e.textContent=c?tl(tierTotal(c,k.tier,k.spot)):""});
+  $("#oSum").innerHTML="<dl><dt>Kapsam</dt><dd>"+k.rows.length+" lokasyon · "+k.halls+" salon</dd><dt>Aylık erişim</dt><dd>"+nfmt(k.aud)+"+ sinemasever</dd><dt>Liste fiyatı ("+dec(k.tier.weeks)+" hafta)</dt><dd>"+tl(k.list)+"</dd>"+
+    (adv>0.0005?"<dt>Paket avantajı</dt><dd style='color:var(--good)'>-"+tl(k.list-k.net)+" ("+pct(adv)+")</dd>":"")+
+    (k.xs.length?"<dt>Perde hariç paketler</dt><dd>"+(k.xt?tl(k.xt):"teklif üzerine")+"</dd>":"")+
+    (k.disc?"<dt>Ek indirim</dt><dd style='color:var(--good)'>-"+tl(k.disc)+"</dd>":"")+
+    "<dt class='tot'>Toplam</dt><dd>"+tl(k.total)+"</dd><dt>KDV ("+pct(num(cfg().vat)/100)+")</dt><dd>"+tl(k.vat)+"</dd><dt>KDV dahil</dt><dd>"+tl(k.total+k.vat)+"</dd></dl>";
+  const pages=sheets(k);mount($("#oPrev"),pages[0]);
+  $("#oPages").textContent="PDF "+pages.length+" sayfa. Büyütmek için önizlemeye tıklayın.";
+  $("#oPdf").disabled=!k.rows.length&&!k.xs.length;
+}
+async function saveOffer(){
+  const k=calc();if(!k.rows.length&&!k.xs.length)return toast("Önce en az bir lokasyon ya da paket seçin.");
+  const no=sheets.no||offerNo();
+  const ok=await put("offers",newId(draft.customer||"teklif"),{no,customer:draft.customer||"",createdAt:new Date().toISOString(),scope:k.rows.length+" lokasyon · "+k.halls+" salon · "+dec(k.tier.weeks)+" hafta · "+dec(k.spot)+" sn"+(k.xs.length?" · "+k.xs.length+" paket":""),total:Math.round(k.total),draft:JSON.parse(JSON.stringify(draft))});
+  if(ok){sheets.no=null;toast("Teklif kaydedildi.");if(!S.online){S.offers.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));render()}}
+}
+async function makePdf(btn,pages,name){
+  if(!S.dl&&!S.local)return toast("Bu görünümde dosya indirilemiyor. Sayfayı tarayıcıda claude.ai üzerinden açıp yeniden deneyin.");
+  if(!window.html2canvas||!window.jspdf)return toast("PDF bileşenleri yüklenemedi. Sayfayı yenileyip yeniden deneyin.");
+  const label=btn.textContent;btn.disabled=true;btn.textContent="PDF hazırlanıyor";
+  try{
+    try{await document.fonts.ready}catch(e){}
+    const host=$("#pdfHost");host.innerHTML=pages.join("");
+    await Promise.all([...host.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0).concat(MEDIA.map(m=>m[0]).concat(Object.keys(S.media)).map(U).concat(["img/tr.jpg","img/izmir.jpg","img/adana.jpg"]).map(u=>{const i=new Image();i.src=u;return i.decode().catch(()=>{})})));
+    const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+    const els=[...host.children];
+    for(let i=0;i<els.length;i++){const cv=await html2canvas(els[i],{scale:2,backgroundColor:"#0f130d",logging:false});if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",0.93),"JPEG",0,0,297,210)}
+    host.innerHTML="";
+    const fn=name.replace(/[^\p{L}\p{N} _.-]/gu,"").trim().slice(0,70)+".pdf";if(S.dl)await S.dl.save({filename:fn,data:pdf.output("blob")});else pdf.save(fn);
+    toast("PDF indirildi.");
+  }catch(e){
+    const c=e&&e.code;
+    toast(c==="declined"?"İndirme iptal edildi.":c==="rate_limited"?"Açık bir indirme onayı var; onu yanıtlayıp yeniden deneyin.":c==="host_unavailable"||c==="unavailable"?"Bu uygulama dosya kaydedemiyor. Paneli bilgisayarda tarayıcıdan açın.":"PDF oluşturulamadı. Yeniden deneyin.");
+  }finally{btn.disabled=false;btn.textContent=label}
+}
+
+/* ---------- reklam menüsü (sunum) ---------- */
+function packs(a){const p=byCity(a).filter(g=>g.n>1).map(g=>({name:g.city+" Paketi",list:g.list,sub:g.list.map(c=>c.name).join(", ")}));
+  if(a.length>1&&!(p.length===1&&p[0].list.length===a.length))p.push({name:"Tüm Ağ Paketi",list:a,sub:a.length+" lokasyonun tamamı"});return p}
+/* ---------- harita ---------- */
+const gImg=(G,b)=>{const lr=b.e-b.w,tr=b.n-b.s;return "<img src='"+G.src+"' alt='' style='left:"+(-(b.w-G.lon0)/lr*100).toFixed(3)+"%;top:"+(-(G.lat0-b.n)/tr*100).toFixed(3)+"%;width:"+(G.lonSpan/lr*100).toFixed(3)+"%;height:"+(G.latSpan/tr*100).toFixed(3)+"%'>"};
+const gx=(b,lon)=>((lon-b.w)/(b.e-b.w)*100).toFixed(2),gy=(b,lat)=>((b.n-lat)/(b.n-b.s)*100).toFixed(2);
+const inG=(G,p)=>p&&p[0]>G.lon0&&p[0]<G.lon0+G.lonSpan&&p[1]<G.lat0&&p[1]>G.lat0-G.latSpan;
+function segData(a){return SEGS.map(s=>{const l=a.filter(c=>s[2].test(fold(c.target)));return{k:s[0],name:s[1],n:l.length,aud:sumA(l)}})}
+
+function tierChart(a,spot){
+  const ts=tiers(),lw=a.reduce((s,c)=>s+listW(c,spot),0);if(!ts.length)return "";
+  const W=520,H=220,slot=(W-40)/ts.length,bw=Math.min(96,slot-26),max=Math.max(lw,...ts.map(t=>a.reduce((s,c)=>s+tierTotal(c,t,spot),0)/t.weeks))||1;
+  let s="<svg viewBox='0 0 "+W+" "+H+"' class='chart' style='width:100%;height:auto' role='img' aria-label='Kademelere göre hafta başı fiyat'><defs><linearGradient id='tg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#a9c626'/><stop offset='1' stop-color='#5f8a00'/></linearGradient></defs>";
+  const y0=H-36,hh=y0-40,ly=y0-lw/max*hh;
+  [0.25,0.5,0.75].forEach(f=>{s+="<line x1='0' x2='"+W+"' y1='"+(y0-hh*f)+"' y2='"+(y0-hh*f)+"' stroke='var(--line)' stroke-dasharray='2 5'/>"});
+  s+="<line x1='0' x2='"+W+"' y1='"+y0+"' y2='"+y0+"' stroke='var(--line)'/><line x1='0' x2='"+W+"' y1='"+ly+"' y2='"+ly+"' stroke='var(--muted)' stroke-dasharray='5 4'/><text x='"+W+"' y='"+(ly-6)+"' text-anchor='end'>liste: "+tl(lw)+" / hafta</text>";
+  ts.forEach((t,i)=>{const v=a.reduce((x,c)=>x+tierTotal(c,t,spot),0)/t.weeks,h=v/max*hh,x=20+i*slot+(slot-bw)/2,ad=advOf(t);
+    s+="<rect x='"+x+"' y='"+(y0-h)+"' width='"+bw+"' height='"+h+"' rx='8' fill='url(#tg)'/>"+
+      "<text class='v' x='"+(x+bw/2)+"' y='"+(y0-h-8)+"' text-anchor='middle'>"+tl(v)+"</text>"+
+      "<text x='"+(x+bw/2)+"' y='"+(y0+18)+"' text-anchor='middle'>"+dec(t.weeks)+" hafta</text>"+
+      (ad>0.0005?"<rect x='"+(x+bw/2-30)+"' y='"+(y0-Math.max(h,34)+8)+"' width='60' height='20' rx='10' fill='#141a11'/><text x='"+(x+bw/2)+"' y='"+(y0-Math.max(h,34)+22)+"' text-anchor='middle' style='fill:#a9c626;font:800 11.5px var(--display)'>-"+pct(ad)+"</text>":"")});
+  return s+"</svg>";
+}
+const icn=k=>"<img src='img/"+k.replace(/^m-/,'d-')+".png' alt=''>";
+const title=n=>esc(n).replace(/(SİNEMA REKLAM AĞI)/i,"<em>$1</em>");
+
+function vPanel(){
+  const c=cfg(),a=active(),spot=num(S.viewSpot)||num(c.spot),halls=sumH(a),aud=sumA(a),lw=a.reduce((s,x)=>s+listW(x,spot),0);
+  const cities=byCity(a),vol=S.offers.reduce((s,o)=>s+num(o.total),0),ts=tiers(),R=regionMap(a,null,null,(($("#view").clientWidth||1100)-80)*0.5),Z=izMap(a),segs=segData(a);
+  const cats={};a.forEach(x=>{const k=x.cat||"-";cats[k]=(cats[k]||0)+num(x.halls)});
+  let h=head("Panel","Ağın güncel büyüklüğü, paket fiyatları ve teklif hareketi. Spot süresini değiştirerek bütün fiyatları karşılaştırabilirsiniz.",spotSeg(spot)+"<a class='btn pri' href='#teklif'>Teklif hazırla</a>");
+  h+="<section class='hero'><div><img class='hlogo' src='"+U("logo")+"' alt='"+esc(c.operator)+"'><h2>"+title(c.networkName)+"</h2><p>"+esc(c.tagline||"")+"</p><div class='hstats'>"+
+    [["m-cinema",a.length,"Lokasyon · "+cities.length+" şehir"],["m-clapper",nfmt(halls),"Salon"],["m-audience",nfmt(aud)+"+","Sinemasever / ay"],["m-chart",nfmt(halls*num(c.sessions)),"Haftalık gösterim"]].map(x=>"<div class='hstat'><div class='tile'>"+icn(x[0])+"</div><div><b>"+x[1]+"</b><span>"+x[2]+"</span></div></div>").join("")+
+    "</div></div><div>"+(R.html||"<div class='empty' style='color:#9ba790'>Haritada gösterilecek lokasyon yok.</div>")+(R.miss.length?"<p style='margin:8px 0 0;font-size:13px;color:#9ba790'>Haritada gösterilemeyen şehir: "+R.miss.map(esc).join(", ")+". Lokasyona enlem ve boylam girerek ekleyebilirsiniz.</p>":"")+"</div></section>";
+  h+="<div class='grid kpis'>"+ts.slice(0,4).map(t=>{const tot=a.reduce((s,x)=>s+tierTotal(x,t,spot),0),ad=advOf(t);return "<div class='kpi'><span>Tüm ağ · "+dec(t.weeks)+" hafta</span><b>"+tl(tot)+"</b><i>"+(t.weeks>1?"hafta başı "+tl(tot/t.weeks):spot+" sn · KDV hariç")+"</i>"+(ad>0.0005?"<em class='pill save' style='font-style:normal'>-"+pct(ad)+"</em>":"")+"</div>"}).join("")+
+    "<div class='kpi dark'><span>Teklif hacmi</span><b>"+tl(vol)+"</b><i>"+S.offers.length+" kayıtlı teklif</i></div></div>";
+  h+="<div class='grid dash3'><div class='card'>"+(Z.html?"<h2>Şehir yakın planı <small>"+Z.pts.length+" lokasyon</small></h2>"+Z.html:"<h2>Hedef kitle erişimi</h2><div class='segs'>"+segCards(segs)+"</div>")+"</div>"+
+    "<div class='grid'><div class='card'><h2>Salon dağılımı <small>şehre göre</small></h2><div class='donutrow'>"+donut(cities.map(x=>({v:x.h})),String(halls),"salon")+"<div class='legend'>"+cities.map((x,i)=>"<span style='--c:"+COLS[i%6]+"'><b>"+esc(x.city)+"</b> · "+x.h+" salon · "+pct(halls?x.h/halls:0)+"<br><span class='sub' style='margin-left:18px'>"+nfmt(x.a)+"+ seyirci / ay</span></span>").join("")+"</div></div></div>"+
+    "<div class='card'><h2>Kategori dağılımı <small>salon sayısı</small></h2><div class='donutrow'>"+donut(Object.keys(cats).sort().map(k=>({v:cats[k]})),String(a.length),"lokasyon")+"<div class='legend'>"+Object.keys(cats).sort().map((k,i)=>"<span style='--c:"+COLS[i%6]+"'><b>"+esc(k)+" grubu</b> · "+cats[k]+" salon · "+a.filter(x=>(x.cat||"-")===k).length+" lokasyon</span>").join("")+"</div></div></div></div></div>";
+  h+="<div class='grid two' style='margin-bottom:16px'><div class='card'><h2>Hafta başı ağ fiyatı <small>süre kademesine göre, "+spot+" sn</small></h2>"+tierChart(a,spot)+
+    "<p class='sub' style='margin:8px 0 0'>Salon / film bazlı: 1 salon 1 hafta "+tl(num(c.listPrice)*unit(spot))+" · "+dec(c.bulkHalls)+"+ salonda "+pct(num(c.bulkDisc)/100)+" avantajla "+tl(num(c.listPrice)*unit(spot)*num(c.bulkHalls)*(1-num(c.bulkDisc)/100))+"</p></div>"+
+    (Z.html?"<div class='card'><h2>Hedef kitle erişimi <small>lokasyon ve aylık seyirci</small></h2><div class='segs'>"+segCards(segs)+"</div></div>":"<div class='card'><h2>Paket fiyatları</h2><div class='empty'>İzmir lokasyonlarına enlem ve boylam girerseniz yakın plan harita burada açılır.</div></div>")+"</div>";
+  const maxAud=Math.max(1,...a.map(x=>num(x.audience)));
+  h+="<div class='card' style='margin-bottom:16px'><h2>Lokasyon performansı <small>"+spot+" sn spot</small></h2><div class='tw'><table><tr><th>Lokasyon</th><th>Kat.</th><th class='r'>Salon</th><th>Aylık seyirci</th><th class='r'>Ağ payı</th><th class='r'>Salon başı seyirci</th>"+ts.slice(0,3).map(t=>"<th class='r'>"+dec(t.weeks)+" hafta</th>").join("")+"<th class='r'>1.000 seyirci maliyeti</th></tr>"+
+    ([...a].sort((x,y)=>num(y.audience)-num(x.audience)).map(x=>{const cpm=num(x.audience)?listW(x,spot)/(num(x.audience)/4.345)*1000:0;
+      return "<tr><td>"+pinI(x)+"<span class='nm'>"+esc(x.name)+"</span> <span class='sub'>"+esc(x.city)+"</span>"+fmt(x)+"</td><td><span class='pill'>"+esc(x.cat||"-")+"</span></td><td class='r'>"+num(x.halls)+"</td><td><span class='mini'><i style='width:"+num(x.audience)/maxAud*100+"%'></i></span>"+nfmt(x.audience)+"+</td><td class='r'>"+pct(aud?num(x.audience)/aud:0)+"</td><td class='r'>"+nfmt(num(x.halls)?num(x.audience)/num(x.halls):0)+"</td>"+ts.slice(0,3).map(t=>"<td class='r nm'>"+tl(tierTotal(x,t,spot))+"</td>").join("")+"<td class='r'>"+tl(cpm)+"</td></tr>"}).join("")||"<tr><td colspan='10'><div class='empty'>Aktif lokasyon yok.</div></td></tr>")+
+    "</table></div><p class='sub' style='margin:10px 0 0'>1.000 seyirci maliyeti: 1 haftalık liste fiyatının, aylık seyircinin haftalık karşılığına oranı.</p></div>";
+  h+="<div class='card'><h2>Son teklifler</h2><div class='tw'><table><tr><th>Teklif no</th><th>Müşteri</th><th>Kapsam</th><th class='r'>Toplam (KDV hariç)</th></tr>"+
+    (S.offers.slice(0,6).map(o=>"<tr><td class='sub'>"+esc(o.no)+"</td><td class='nm'>"+esc(o.customer||"Adsız")+"</td><td>"+esc(o.scope||"")+"</td><td class='r nm'>"+tl(num(o.total))+"</td></tr>").join("")||"<tr><td colspan='4'><div class='empty'>Henüz kaydedilmiş teklif yok.</div></td></tr>")+"</table></div></div>";
+  $("#view").innerHTML=h;
+  $("#view").querySelectorAll("[data-spot]").forEach(b=>b.onclick=()=>{S.viewSpot=num(b.dataset.spot);vPanel()});
+}
+const segCards=segs=>segs.map(s=>"<div class='segc' style=\"background-image:url("+U(s.k)+")\"><em>"+s.n+" lokasyon</em><div><b>"+s.name+"</b><span>"+nfmt(s.aud)+"+ seyirci / ay</span></div></div>").join("");
+
+const CF=[{k:"name",label:"Sinema adı",req:1,wide:1,ph:"Örn. Konak Pier"},{k:"city",label:"Şehir",req:1,ph:"İzmir"},{k:"cat",label:"Kategori",opts:["A","B","C"]},{k:"halls",label:"Salon sayısı",n:1,req:1},{k:"audience",label:"Aylık seyirci",n:1},{k:"mult",label:"Fiyat katsayısı (boş ya da 1: standart)",n:1,nullable:1,raw:1,ph:"1"},{k:"lat",label:"Enlem (harita, isteğe bağlı)",n:1,nullable:1,raw:1,ph:"38,474"},{k:"lng",label:"Boylam (harita, isteğe bağlı)",n:1,nullable:1,raw:1,ph:"27,074"},{k:"target",label:"Hedef kitle",wide:1,ph:"Aileler · Gençler · Öğrenciler"},{k:"formats",label:"Özel salonlar (IMAX, Starium, Skybox, Gold Class; virgülle)",wide:1},{k:"note",label:"Açıklama (sunumda ve listede görünür)",ta:1,ph:"Örn. IMAX ve Gold Class salonları, AVM'nin 3. katı"}];
+
+/* ---------- baskı sayfaları ---------- */
+const stT=arr=>"<div class='st'>"+arr.map(x=>"<div><img src='img/"+x[0]+".png' alt=''><div><b>"+x[1]+"</b><span>"+x[2]+"</span></div></div>").join("")+"</div>";
+const ph=(k,st)=>"<div class='ph' style=\"background-image:url("+U(k)+");"+(st||"")+"\"></div>";
+const H2=(t,s)=>"<h2><i></i>"+t+(s?" <small>"+s+"</small>":"")+"</h2>";
+/* ---------- reklam menüsü (sunum) ---------- */
+/* ---------- marka, pin, özel salon, örnek görsel yardımcıları ---------- */
+const PINS=[["p5","#f07a00"],["p9","#11969a"],["p3","#ad005b"],["p7","#d1b500"],["p6","#0b5dae"],["p4","#c82d3d"],["p8","#6d9817"],["p1","#6f1aa5"],["p2","#342f48"]];
+const pinOf=c=>PINS[Math.max(0,active().findIndex(x=>x.id===c.id))%9];
+const pinI=c=>"<img class='pn' src='img/"+pinOf(c)[0]+".png' alt=''>";
+const FMT={imax:"IMAX",starium:"Starium",skybox:"Skybox",gold:"Gold Class"};
+function fmtKeys(c){let s;if(c.formats!=null)s=fold(c.formats);else{const n=fold(c.name);s=n.includes("mavibahce")?"imax":n.includes("hilltown")?"starium skybox gold":n.includes("bodrum")?"gold":""}return Object.keys(FMT).filter(k=>s.includes(k))}
+const fmt=c=>{const k=fmtKeys(c);return k.length?"<span class='fm'>"+k.map(x=>"<img src='img/f-"+x+".png' alt='"+FMT[x]+"'>").join("")+"</span>":""};
+const EXI=[[/flyer|bilet/,"x-flyer"],[/urun/,"x-urun"],[/fuaye|corner|vitrin/,"x-fuaye"],[/stant|stand/,"x-stant"],[/di[jg]ital raket/,"x-draket"],[/bufe|gise.*ekran/,"x-bufe"]];
+const exImg=x=>{if(S.media["ex-"+x.id])return "ex-"+x.id;const n=fold(x.name),m=EXI.find(e=>e[0].test(n));return m?m[1]:null};
+const U=k=>S.media[k]||("img/"+k+(k==="logo"?".png":".jpg"));
+const sectBand=()=>"<div class='sect'><b>UYGUN<br>SEKTÖRLER</b>"+SECT.map(s=>"<div><img src='img/dk-"+s[0]+".png' alt=''><span>"+s[1]+"</span></div>").join("")+"</div>";
+
+const gleg=pts=>"";
+
+/* ---------- baskı sayfaları ---------- */
+function shell(meta,body,foot){
+  const c=cfg();
+  return "<div class='sheet'><div class='ring'></div><div class='ring2'></div><div class='bar'></div><div class='sh'><img class='lgo' src='"+U("logo")+"' alt=''><div class='nmk'><b>"+esc(c.networkName)+"</b></div><div class='to'>"+meta+"</div></div><div class='sb'>"+body+"</div>"+
+    "<div class='ft'><span>"+(c.phone?"<img src='img/m-call.png' alt=''><b>"+esc(c.phone)+"</b>":"")+(c.email?"<img src='img/m-mail.png' alt=''><b>"+esc(c.email)+"</b>":"")+"</span><span>"+foot+"</span></div></div>";
+}
+const xCard=(x,price,dur)=>"<div class='xc'><div><b>"+esc(x.name)+"</b>"+(x.desc?"<small>"+nl(x.desc)+"</small>":"")+"</div><div class='pr'>"+price+(dur?"<small>"+dur+"</small>":"")+"</div></div>";
+const xPhoto=(x,price,dur)=>"<div class='xp'>"+ph(exImg(x),"height:132px;flex:none")+"<div class='cap'>"+esc(x.name)+"</div><div class='pr'>"+price+(dur?"<small>"+dur+"</small>":"")+"</div>"+(x.desc?"<small>"+nl(x.desc)+"</small>":"")+"</div>";
+function xBlock(list,f){const a=list.filter(r=>exImg(r.x||r)),b=list.filter(r=>!exImg(r.x||r));
+  return (a.length?"<div class='cards'>"+a.map(r=>xPhoto(...f(r))).join("")+"</div>":"")+(b.length?"<div class='cards' style='margin-top:10px'>"+b.map(r=>xCard(...f(r))).join("")+"</div>":"")}
+function contactSheet(meta){
+  const c=cfg(),a=active();
+  return shell(meta,"<div class='cv'><div><img src='"+U("logo")+"' alt='' style='height:44px;align-self:flex-start;margin-bottom:20px'><div class='ey'>İletişim</div><div class='cu' style='font-size:38px'>Markanızı <em>beyaz perdeye</em> taşıyalım</div><p class='lead'>Detaylı bilgi ve size özel teklif için bizimle iletişime geçebilirsiniz.</p>"+
+    "<div class='ct'>"+(c.phone?"<div><span><img src='img/d-call.png' alt=''></span><div><small>Telefon</small><b>"+esc(c.phone)+"</b></div></div>":"")+(c.email?"<div><span><img src='img/d-mail.png' alt=''></span><div><small>E-posta</small><b>"+esc(c.email)+"</b></div></div>":"")+"</div>"+
+    stT([["m-cinema",a.length,"Lokasyon"],["m-clapper",sumH(a),"Salon"],["m-audience",nfmt(sumA(a))+"+","Sinemasever / ay"],["m-chart",nfmt(sumH(a)*num(c.sessions)),"Haftalık gösterim"]])+"</div>"+
+    "<div style='width:400px;flex:none;display:flex;flex-direction:column;gap:10px;justify-content:center'>"+ph("hall1","height:205px;flex:none")+ph("hall2","height:205px;flex:none")+"</div></div>"+sectBand(),"Fiyatlara KDV dahil değildir.");
+}
+
+/* ---------- reklam menüsü (sunum) ---------- */
+/* ---------- haritalar: bölge (uydu) + şehir sokak haritaları ---------- */
+IZ.name="İzmir";
+const AD={src:"img/adana.jpg",name:"Adana",lon0:35.1658,lonSpan:0.2657,lat0:37.0817,latSpan:0.1459,kx:3764,ky:4713,view:{w:35.19,e:35.36,n:37.058,s:36.962}};
+const CMAPS=[IZ,AD];
+const inC=(G,c)=>num(c.lat)&&num(c.lng)&&inG(G,[num(c.lng),num(c.lat)]);
+const insets=list=>CMAPS.map(G=>({G,pts:list.filter(c=>inC(G,c))})).filter(x=>x.pts.length);
+const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+// panel kartı için: şehir haritaları alt alta
+const izMap=list=>{const ins=insets(list),vw=($("#view").clientWidth||1100)*0.5;return{html:ins.map(i=>"<div style='margin-bottom:10px'>"+cityMap(i.G,list,null,vw).html+"</div>").join(""),pts:ins.flatMap(i=>i.pts)}};
+// baskı: bölge + şehir haritaları aynı yükseklikte yan yana
+// teklif kapağı: üstte bölge, altta sokak haritaları
+/* ---------- harita yerleşimi: pin ve etiketler üst üste binmeyecek şekilde ---------- */
+function place(ms,W,H){
+  const pins=ms.map(m=>m.ring?[m.x-29,m.y-29,m.x+29,m.y+29]:[m.x-12,m.y-35,m.x+12,m.y+1]),placed=[];
+  ms.map((m,i)=>i).sort((a,b)=>ms[a].y-ms[b].y).forEach(i=>{const m=ms[i],gap=m.ring?34:15;
+    const mk=(s,dy,w,h)=>{const top=m.ring?-h/2:(h>30?-36:-29);return [s==="R"?m.x+gap:s==="L"?m.x-gap-w:m.x-w/2,s==="T"?m.y-(m.ring?34:40)-h:s==="B"?m.y+(m.ring?34:6):m.y+top+dy,w,h]};
+    const ord=m.x>W*0.55?["L","R"]:["R","L"],cand=[];
+    ord.forEach(s=>cand.push(mk(s,0,m.w,m.h)));
+    if(m.w2)[...ord].reverse().concat(ord).slice(0,2).forEach(s=>cand.push(mk(s,0,m.w2,m.h2)));
+    cand.push(mk("T",0,m.w,m.h),mk("B",0,m.w,m.h));
+    [-25,25,-50,50,75,-75].forEach(dy=>ord.forEach(s=>cand.push(mk(s,dy,m.w,m.h))));
+    let best=null;
+    for(const c of cand){const bx=[c[0],c[1],c[0]+c[2],c[1]+c[3]];
+      if(bx[0]<3||bx[2]>W-3||bx[1]<3||bx[3]>H-20)continue;
+      if(pins.some((q,j)=>j!==i&&hit(bx,q))||placed.some(q=>hit(bx,q)))continue;best=bx;m.two=c[3]>30&&!m.ring&&!m.sub;break}
+    if(!best){const c=cand[0],x=Math.max(3,Math.min(W-3-m.w,c[0])),y=Math.max(3,Math.min(H-20-m.h,c[1]));best=[x,y,x+m.w,y+m.h]}
+    placed.push(best);m.lx=best[0];m.ly=best[1]});
+}
+function two(n){const w=n.split(" ");if(w.length<2||n.length<12)return null;let k=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(" ").length-w.slice(i).join(" ").length);if(d<bd){bd=d;k=i}}return[w.slice(0,k).join(" "),w.slice(k).join(" ")]}
+const glab=(m,W,H,color,inner,sm)=>"<div class='gl"+(sm?" sm":"")+"' style='left:"+(m.lx/W*100).toFixed(2)+"%;top:"+(m.ly/H*100).toFixed(2)+"%;border-color:"+color+"'>"+inner+"</div>";
+function cityMap(G,list,wpx,est){
+  const b=gb(G),ar=arOf(G),W=wpx||est||600,H=W/ar,sm=W<420;
+  const ms=list.filter(c=>inC(G,c)).map(c=>({c,x:Math.min(W-14,Math.max(14,(num(c.lng)-b.w)/(b.e-b.w)*W)),y:Math.min(H-24,Math.max(40,(b.n-num(c.lat))/(b.n-b.s)*H)),w:c.name.length*(sm?7.3:8.3)+(sm?20:26),h:sm?20:23,w2:two(c.name)?Math.max(...two(c.name).map(t=>t.length))*(sm?7.3:8.3)+(sm?20:26):0,h2:sm?32:37}));
+  place(ms,W,H);
+  return{ar,html:"<div class='geo' style='"+(wpx?"width:"+Math.round(W)+"px;height:"+Math.round(H)+"px":"aspect-ratio:"+ar.toFixed(3))+"'>"+gImg(G,b)+
+    ms.map(m=>"<img class='gpin' src='img/"+pinOf(m.c)[0]+".png' alt='' style='left:"+(m.x/W*100).toFixed(2)+"%;top:"+(m.y/H*100).toFixed(2)+"%'>"+glab(m,W,H,pinOf(m.c)[1],m.two?two(m.c.name).map(esc).join("<br>"):esc(m.c.name),sm)).join("")+
+    "<div class='gcap'>"+G.name+" · konumlar yaklaşıktır</div></div>"};
+}
+function regionMap(list,wpx,arMin,est){
+  const miss=[],it=[];
+  byCity(list).forEach(g=>{
+    const own=g.list.filter(c=>num(c.lat)&&num(c.lng)),zoom=own.filter(c=>CMAPS.some(G=>inC(G,c)));
+    if(zoom.length){it.push({p:[zoom.reduce((s,c)=>s+num(c.lng),0)/zoom.length,zoom.reduce((s,c)=>s+num(c.lat),0)/zoom.length],ring:1,label:g.city,sub:g.n+" lokasyon · "+g.h+" salon"});return}
+    if(g.list.length===1||own.length===g.list.length){g.list.forEach(c=>{const p=coord(c);if(p&&inG(TR,p))it.push({p,c,label:c.name});else miss.push(c.name)});return}
+    const p=CITY[fold(g.city)];if(p&&inG(TR,p))it.push({p,c:g.list[0],label:g.city,sub:g.n+" lokasyon · "+g.h+" salon"});else miss.push(g.city)});
+  if(!it.length)return{html:"",ar:1.6,miss};
+  const tight=(arMin||0)>3,b={w:Math.min(...it.map(x=>x.p[0]))-1.3,e:Math.max(...it.map(x=>x.p[0]))+1.9,n:Math.max(...it.map(x=>x.p[1]))+(tight?0.55:1.0),s:Math.min(...it.map(x=>x.p[1]))-(tight?0.5:0.85)};
+  const ar0=(b.e-b.w)*TR.kx/((b.n-b.s)*TR.ky),ar=Math.min(Math.max(2.4,arMin||0),Math.max(arMin||1.25,ar0));
+  if(ar0<ar){const d=(ar*(b.n-b.s)*TR.ky/TR.kx-(b.e-b.w))/2;b.w-=d;b.e+=d}else{const d=((b.e-b.w)*TR.kx/(ar*TR.ky)-(b.n-b.s))/2;b.n+=d;b.s-=d}
+  if(b.e-b.w>TR.lonSpan){b.w=TR.lon0;b.e=TR.lon0+TR.lonSpan}
+  let d=TR.lon0-b.w;if(d>0){b.w+=d;b.e+=d}d=b.e-(TR.lon0+TR.lonSpan);if(d>0){b.w-=d;b.e-=d}
+  d=b.n-TR.lat0;if(d>0){b.n-=d;b.s-=d}d=(TR.lat0-TR.latSpan)-b.s;if(d>0){b.n+=d;b.s+=d}
+  const W=wpx||est||640,H=W/ar;
+  if(H<175)it.forEach(x=>{x.sub=""});
+  it.forEach(x=>{x.x=(x.p[0]-b.w)/(b.e-b.w)*W;x.y=Math.max(x.ring?32:40,(b.n-x.p[1])/(b.n-b.s)*H);x.w=Math.max(x.label.length*8.3,x.sub?x.sub.length*5.5:0)+24;x.h=x.sub?37:23});
+  place(it,W,H);
+  const html="<div class='geo' style='"+(wpx?"width:"+Math.round(W)+"px;height:"+Math.round(H)+"px":"aspect-ratio:"+ar.toFixed(3))+"'>"+gImg(TR,b)+
+    it.map(x=>{const pos="left:"+(x.x/W*100).toFixed(2)+"%;top:"+(x.y/H*100).toFixed(2)+"%",col=x.ring?"#a9c626":pinOf(x.c)[1];
+      return (x.ring?"<div class='gr' style='"+pos+"'></div>":"<img class='gpin' src='img/"+pinOf(x.c)[0]+".png' alt='' style='"+pos+"'>")+glab(x,W,H,col,esc(x.label)+(x.sub?"<span>"+x.sub+"</span>":""))}).join("")+
+    "<div class='gcap'>Lokasyon haritası</div></div>";
+  return{html,ar,miss};
+}
+const gb=G=>G.view||{w:G.lon0,e:G.lon0+G.lonSpan,n:G.lat0,s:G.lat0-G.latSpan};
+const arOf=G=>{const b=gb(G);return (b.e-b.w)*G.kx/((b.n-b.s)*G.ky)};
+// baskı: lokasyon sayfası. Sokak haritası büyük, bölge haritası ve lokasyon listesi yanında; sayfayı doldurur.
+const locCard=x=>"<div class='lgc' style='border-left-color:"+pinOf(x)[1]+"'><div class='t'>"+pinI(x)+"<b>"+esc(x.name)+"</b>"+fmt(x)+"</div><div class='s'><span><img src='img/d-cinema.png' alt=''>"+num(x.halls)+" SALON</span><span><img src='img/d-audience.png' alt=''>"+nfmt(x.audience)+"+ SEYİRCİ / AY</span><em>"+esc(x.city)+"</em></div><div class='k'>"+String(x.target||"").split(/[·•,]/).map(t=>t.trim()).filter(Boolean).map(t=>"<i>"+esc(t)+"</i>").join("")+"</div></div>";
+const segStrip=(list,h)=>"<div class='row' style='gap:6px'>"+segData(list).filter(s=>s.n).map(s=>"<div class='sgp' style=\"height:"+Math.round(h)+"px;background-image:url("+U(s.k)+")\"><div><b>"+s.name+"</b><span>"+s.n+" lokasyon · "+nfmt(s.aud)+"+</span></div></div>").join("")+"</div>";
+function mapPage(list,W,Hf){
+  const ins=insets(list).sort((a,b)=>b.pts.length-a.pts.length),ars=ins.map(i=>arOf(i.G)),cards=list.map(locCard);
+  const rows=Math.ceil(cards.length/3),Hm=Math.max(230,Hf-10-rows*95),grid="<div class='lgl'>"+cards.join("")+"</div>";
+  if(ins.length===1){const cw=Math.min(Hm*ars[0],W*0.6),ch=cw/ars[0],rw=W-cw-12,rh=Math.min(ch*0.48,rw/2.2);
+    return "<div class='row' style='gap:12px;align-items:flex-start'>"+cityMap(ins[0].G,list,cw).html+"<div style='width:"+Math.round(rw)+"px;flex:none'>"+regionMap(list,rw,rw/rh).html+"<div class='ey' style='margin:10px 0 6px'>Bu lokasyonlarda size ulaşan hedef kitle</div>"+segStrip(list,ch-rh-34)+"</div></div>"+grid}
+  if(ins.length>1){const H=Math.min(Hm,(W-10*(ins.length-1))/ars.reduce((s,x)=>s+x,0));
+    return "<div class='row' style='justify-content:center'>"+ins.map((i,k)=>cityMap(i.G,list,H*ars[k]).html).join("")+"</div>"+grid}
+  return regionMap(list,W,W/Hm).html+grid;
+}
+// teklif kapağı: üstte bölge, altta en çok lokasyonlu şehrin sokak haritası
+function mapStack(list,W){
+  const ins=insets(list).sort((a,b)=>b.pts.length-a.pts.length);
+  if(!ins.length)return regionMap(list,W).html;
+  const G=ins[0].G,H=Math.min(300,W/arOf(G));
+  return regionMap(list,W,W/190).html+"<div class='row' style='margin-top:8px;justify-content:center'>"+cityMap(G,list,H*arOf(G)).html+"</div>";
+}
+
+/* ---------- sunum içeriği seçimi ---------- */
+S.dk={c:{},x:{},perde:true};
+try{const d=JSON.parse(localStorage.getItem("sunum-secim")||"null");if(d&&d.c&&d.x)S.dk=d}catch(e){}
+const saveDk=()=>{try{localStorage.setItem("sunum-secim",JSON.stringify(S.dk))}catch(e){}};
+const deckA=()=>active().filter(c=>!S.dk.c[c.id]);
+const deckX=()=>S.extras.filter(x=>x.active!==false&&!S.dk.x[x.id]);
+const fmc=c=>"<td class='fmc'>"+fmt(c)+"</td>";
+
+function sheets(k){
+  const c=cfg(),today=new Date().toLocaleDateString("tr-TR"),no=sheets.no||(sheets.no=offerNo()),adv=k.list?1-k.net/k.list:0,cust=draft.customer||"Müşteri adı";
+  const sel=k.rows.map(r=>r.c),hasIn=insets(sel).length>0,pg=[];
+  const meta=t=>"<b>"+esc(cust)+"</b>"+t+" · "+esc(no)+" · "+today;
+  pg.push(shell(meta("Reklam teklifi"),"<div class='cv'><div><div class='ey'>Reklam teklifi</div><div class='cu'>"+esc(cust)+"</div><p class='lead'>"+esc(c.tagline||"")+"</p>"+
+    stT([["m-cinema",k.rows.length,"Lokasyon"],["m-clapper",k.halls,"Salon"],["m-audience",nfmt(k.aud)+"+","Sinemasever / ay"],["m-chart",nfmt(k.halls*num(c.sessions)*k.tier.weeks),"Toplam gösterim"]])+
+    "<div class='totc'><div><span>Toplam · KDV hariç</span><b>"+tl(k.total)+"</b><i>"+dec(k.tier.weeks)+" hafta · "+dec(k.spot)+" sn spot · KDV dahil "+tl(k.total+k.vat)+"</i></div>"+(adv>0.0005?"<div class='tagb'>"+pct(adv)+"<small>AVANTAJ</small></div>":"")+"</div></div>"+
+    "<div style='width:520px;flex:none;display:flex;flex-direction:column;justify-content:center'>"+(sel.length?mapStack(sel,520):"<div class='phs' style='margin:0'>"+ph("hall1","height:240px")+"</div>")+"<div class='phs'>"+ph("hall1",hasIn?"height:84px":"")+ph("hall2",hasIn?"height:84px":"")+ph("aileler",hasIn?"height:84px":"")+"</div></div></div>","Fiyatlara KDV dahil değildir."));
+  const notes=(draft.note?"<b>Not:</b> "+nl(draft.note)+"<br>":"")+(c.terms?nl(c.terms)+"<br>":"")+"Fiyatlar "+dec(k.spot)+" saniyelik reklam süresi ve salon başına haftada "+dec(c.sessions)+" seans üzerinden hesaplanmıştır; reklam süresiyle doğru orantılıdır.";
+  const box="<div class='box'>"+(adv>0.0005?"<div><span>Perde reklamı liste fiyatı</span><span>"+tl(k.list)+"</span></div><div><span>Paket avantajı ("+pct(adv)+")</span><span>-"+tl(k.list-k.net)+"</span></div>":(k.rows.length&&k.xs.length?"<div><span>Perde reklamı</span><span>"+tl(k.net)+"</span></div>":""))+
+    (k.xs.length?"<div><span>Perde hariç paketler"+(k.rows.length?" (ayrı sayfada)":"")+"</span><span>"+(k.xt?tl(k.xt):"teklif üzerine")+"</span></div>":"")+
+    (k.disc?"<div><span>Ek indirim</span><span>-"+tl(k.disc)+"</span></div>":"")+"<div class='big'><span>TOPLAM</span><span>"+tl(k.total)+"</span></div><div><span>KDV "+pct(num(c.vat)/100)+" dahil</span><span>"+tl(k.total+k.vat)+"</span></div></div>";
+  const tots="<div class='tots'><div class='n'>"+notes+"</div>"+box+"</div>";
+  const rows=k.rows.map(r=>"<tr><td>"+pinI(r.c)+"<b>"+esc(r.c.name)+"</b> <span style='color:#8b957f'>"+esc(r.c.city)+"</span></td>"+fmc(r.c)+"<td class='r'>"+num(r.c.halls)+"</td><td class='r'>"+nfmt(r.c.audience)+"+</td><td>"+esc(r.c.target)+"</td><td class='r l'>"+(r.list-r.net>0.5?tl(r.list):"")+"</td><td class='r p'>"+tl(r.net)+(r.list-r.net>0.5?"<span class='sv'>-"+pct(1-r.net/r.list)+"</span>":"")+"</td><td class='r'><span class='wk'>"+tl(r.net/k.tier.weeks)+"<small> / hafta</small></span></td></tr>");
+  const ch=chunk(rows,11);
+  ch.forEach((x,i)=>pg.push(shell(meta("Lokasyon ve fiyat detayı"),H2("Lokasyon ve fiyat detayı",dec(k.tier.weeks)+" hafta · "+dec(k.spot)+" sn spot")+"<table><tr><th>Sinema</th><th style='text-align:center'>Özel salonlar</th><th class='r'>Salon</th><th class='r'>Aylık seyirci</th><th>Hedef kitle</th><th class='r'>Liste</th><th class='r'>Teklif fiyatı</th><th class='r'>Hafta başı</th></tr>"+x.join("")+"</table>"+(i===ch.length-1?tots:""),"Fiyatlara KDV dahil değildir.")));
+  if(sel.length)pg.push(shell(meta("Lokasyon haritası"),H2("Reklamınızın yayınlanacağı lokasyonlar",k.rows.length+" lokasyon · "+k.halls+" salon")+mapPage(sel,1035,590),"Harita konumları yaklaşıktır."));
+  const xc=chunk(k.xs,12);
+  xc.forEach((x,i)=>pg.push(shell(meta("Perde hariç paketler"),H2("Perde hariç paketler","seçilecek 1 lokasyon")+xBlock(x,r=>[r.x,r.price==null?"Teklif üzerine":tl(r.price),r.dur+" hafta"])+
+    (i===xc.length-1?(k.rows.length?"<div class='tots'><div class='n'>Perde hariç paketler seçilecek 1 lokasyon için fiyatlandırılmıştır. Prodüksiyon dahil değildir. Görseller örnek uygulamalardır.</div><div class='box'><div class='big' style='border:0;margin:0;padding:0'><span>PAKETLER</span><span>"+(k.xt?tl(k.xt):"Teklif üzerine")+"</span></div></div></div>":tots):""),"Fiyatlara KDV ve prodüksiyon dahil değildir.")));
+  pg.push(contactSheet(meta("İletişim")));
+  return pg;
+}
+
+/* ---------- reklam menüsü (sunum) ---------- */
+function menuSheets(){
+  const c=cfg(),a=deckA(),ts=tiers(),halls=sumH(a),aud=sumA(a),xs=deckX(),one=num(c.listPrice)*unit(),perde=S.dk.perde!==false;
+  const pg=[],M=t=>"<b>"+new Date().toLocaleDateString("tr-TR")+"</b>",F="Fiyatlara KDV dahil değildir.";
+  pg.push(shell(M("Tanıtım"),"<div class='cv'><div><div class='ey'>Reklam menüsü · "+dec(c.spot)+" saniyelik spot</div><div class='cu' style='font-size:42px'>"+title(c.networkName)+"</div><p class='lead'>"+esc(c.tagline||"")+"</p>"+
+    stT([["m-cinema",a.length,"Lokasyon"],["m-clapper",halls,"Salon"],["m-audience",nfmt(aud)+"+","Sinemasever / ay"],["m-chart",nfmt(halls*num(c.sessions)),"Haftalık gösterim"]])+"</div>"+
+    "<div class='mos'><div>"+ph("hall1","flex:1.2")+ph("aileler","flex:1")+"</div><div>"+ph("hall2","flex:1")+ph("profesyoneller","flex:1")+ph("turistler","flex:1")+"</div></div></div>"+sectBand(),F));
+  const lc=x=>"<div class='lc'><i>"+num(x.halls)+" salon · "+nfmt(x.audience)+"+</i><b>"+pinI(x)+esc(x.name)+"</b>"+fmt(x)+"<small>"+esc(x.city)+" · "+esc(x.target)+"</small></div>";
+  const cards=a.map(lc);
+  if(a.length)pg.push(shell(M("Ağımız"),H2("Lokasyonlarımız",a.length+" lokasyon · "+byCity(a).length+" şehir · "+halls+" salon")+mapPage(a,1035,590),F));
+  if(perde&&a.length){
+    const prow=x=>"<tr><td>"+pinI(x)+"<b>"+esc(x.name)+"</b> <span style='color:#8b957f'>"+esc(x.city)+"</span></td>"+fmc(x)+"<td class='r'>"+num(x.halls)+"</td><td class='tg'>"+esc(x.target)+"</td>"+ts.map(t=>{const v=tierTotal(x,t);return "<td class='r p'>"+tl(v)+(t.weeks>1?"<div style='margin-top:3px'><span class='wk'>"+tl(v/t.weeks)+"<small> / hafta</small></span></div>":"")+"</td>"}).join("")+"</tr>";
+    const pch=chunk(a.map(prow),9);
+    pch.forEach((x,i)=>pg.push(shell(M("Fiyatlar"),H2("Sinema bazlı fiyatlar",dec(c.spot)+" saniyelik spot")+"<table><tr><th>Sinema</th><th style='text-align:center'>Özel salonlar</th><th class='r'>Salon</th><th>Hedef kitle</th>"+ts.map(t=>"<th class='r'>"+dec(t.weeks)+" hafta"+(advOf(t)>0.0005?" <span class='sv'>-"+pct(advOf(t))+"</span>":"")+"</th>").join("")+"</tr>"+x.join("")+"</table>"+
+      (i===pch.length-1?"<div class='tots'><div class='n'>"+(c.terms?nl(c.terms)+"<br>":"")+"Fiyatlar "+dec(c.spot)+" saniyelik reklam süresi baz alınarak hesaplanmıştır; reklam süresiyle doğru orantılıdır.</div></div>":""),F)));
+    const pk=packs(a).slice(0,3);
+    pg.push(shell(M("Paketler"),H2("Paketler")+"<div class='row'>"+pk.map(p=>"<div class='pk'><b>"+esc(p.name)+"</b><small>"+sumH(p.list)+" salon · "+nfmt(sumA(p.list))+"+ sinemasever</small>"+ts.map(t=>"<div><span>"+dec(t.weeks)+" hafta</span><span>"+tl(p.list.reduce((s,x)=>s+tierTotal(x,t),0))+"</span></div>").join("")+"</div>").join("")+
+      "<div class='pk'><b>Salon / Film Bazlı</b><small>Dilediğiniz sinemada, salon veya filme göre</small><div><span>1 salon, 1 hafta</span><span>"+tl(one)+"</span></div><div><span>"+dec(c.bulkHalls)+"+ salon, 1 hafta</span><span>"+tl(one*num(c.bulkHalls)*(1-num(c.bulkDisc)/100))+"</span></div><div><span>"+pct(num(c.bulkDisc)/100)+" avantaj</span><span style='color:#8b957f;text-decoration:line-through'>"+tl(one*num(c.bulkHalls))+"</span></div></div></div>"+
+      "<div style='height:18px'></div>"+H2("Neden sinema reklamı?")+"<div class='row'>"+[["m-cinema","Dev ekran","Maksimum dikkat"],["m-audience","Reklam kaçırılmaz","Yüksek izlenme oranı"],["m-chart","Marka bilinirliği","Güven etkisi"]].map(w=>"<div class='why'><img src='img/"+w[0]+".png' alt=''><div><b>"+w[1]+"</b><span>"+w[2]+"</span></div></div>").join("")+"</div>"+
+      "<div style='height:18px'></div>"+H2("Size ulaşan hedef kitle")+"<div class='row'>"+segData(a).map(s=>"<div style='flex:1;min-width:0'>"+ph(s.k,"height:120px")+"<div style='font:700 12.5px Montserrat,Arial,sans-serif;color:#fff;margin-top:6px'>"+s.name+"</div><div style='font-size:11.5px;color:#9ba790'>"+s.n+" lokasyon · "+nfmt(s.aud)+"+</div></div>").join("")+"</div>",F))}
+  chunk(xs,12).forEach(x=>pg.push(shell(M("Perde hariç"),H2("Perde hariç paketler","seçilecek 1 lokasyon")+xBlock(x,e=>[e,(e.w1==null?"Teklif üzerine":tl(e.w1)),(e.w1==null?"":"1 hafta")+(e.w4==null?"":" · 4 hafta "+tl(e.w4))])+"<div class='tots'><div class='n'>Görseller örnek uygulamalardır. Detaylı bilgi ve size özel teklif için bizimle iletişime geçebilirsiniz.</div></div>","Fiyatlara KDV ve prodüksiyon dahil değildir.")));
+  pg.push(contactSheet(M("İletişim")));
+  return pg;
+}
+function vDeck(){
+  const c=cfg(),all=active(),a=deckA(),ts=tiers(),halls=sumH(a),aud=sumA(a),one=num(c.listPrice)*unit(),allX=S.extras.filter(x=>x.active!==false),xs=deckX(),vw=($("#view").clientWidth||1100)-96,R=regionMap(a),ins=insets(a),perde=S.dk.perde!==false;
+  const cell=x=>ts.map(t=>{const v=tierTotal(x,t);return "<td class='r'><b>"+tl(v)+"</b>"+(t.weeks>1?"<div style='margin-top:3px'><span class='wk'>"+tl(v/t.weeks)+"<i> / hafta</i></span></div>":"")+"</td>"}).join("");
+  const contact=(c.phone?"<img src='img/m-call.png' alt=''>"+esc(c.phone):"")+(c.email?" <img src='img/m-mail.png' alt=''>"+esc(c.email):"");
+  const cols=[R.ar].concat(ins.map(i=>arOf(i.G)));
+  const sumc=cols.reduce((s,x)=>s+x,0);
+  let d="<div class='deck' id='deck'><div class='dh'><div><img class='dlogo' src='"+U("logo")+"' alt='"+esc(c.operator)+"'><h1>"+title(c.networkName)+"</h1><p>"+esc(c.tagline||"")+"</p></div>"+
+    "<div class='mosaic'>"+["hall1","hall2","aileler","profesyoneller","turistler"].map(k=>"<div style=\"background-image:url("+U(k)+")\"></div>").join("")+"</div></div>"+
+    "<div class='stats'>"+[["m-cinema",a.length,"Lokasyon"],["m-clapper",halls,"Salon"],["m-audience",nfmt(aud)+"+","Sinemasever / ay"],["m-chart",nfmt(halls*num(c.sessions)),"Haftalık gösterim"]].map(x=>"<div><img src='img/"+x[0]+".png' alt=''><div><b>"+x[1]+"</b><span>"+x[2]+"</span></div></div>").join("")+"</div>"+
+    (a.length?"<div><h2>Ağımız <small>"+a.length+" lokasyon · "+byCity(a).length+" şehir</small></h2>"+(ins.length===1?"<div class='cols' style='grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)'><div>"+cityMap(ins[0].G,a,null,vw*0.59).html+"</div><div>"+regionMap(a,null,1.25,vw*0.4).html+"</div></div>":ins.length>1?"<div class='cols' style='grid-template-columns:"+cols.slice(1).map(x=>"minmax(0,"+x.toFixed(2)+"fr)").join(" ")+"'>"+ins.map((i,k)=>"<div>"+cityMap(i.G,a,null,vw*cols[k+1]/(sumc-cols[0])).html+"</div>").join("")+"</div><div style='margin-top:14px'>"+regionMap(a,null,3.4,vw).html+"</div>":"<div>"+regionMap(a,null,2,vw).html+"</div>")+"</div>"+
+    "<div><h2>Lokasyonlarımız</h2><div class='locs' style='grid-template-columns:repeat(auto-fit,minmax(300px,1fr))'>"+a.map(x=>"<div class='loc'><em style='background:none'><img src='img/"+pinOf(x)[0]+".png' alt='' style='height:28px'></em><b>"+esc(x.name)+" <span style='font-weight:500;color:#9ba790'>"+esc(x.city)+"</span></b><i>"+num(x.halls)+" salon · "+nfmt(x.audience)+"+</i><span>"+esc(x.target)+fmt(x)+(x.note?"<br>"+nl(x.note):"")+"</span></div>").join("")+"</div></div>":"")+
+    (perde&&a.length?"<div><h2>Sinema bazlı fiyatlar <small>"+dec(c.spot)+" saniyelik spot, KDV hariç</small></h2><div class='tw'><table><tr><th>Sinema</th><th style='text-align:center'>Özel salonlar</th><th class='r'>Salon</th><th>Hedef kitle</th>"+ts.map(t=>"<th class='r'>"+dec(t.weeks)+" hafta"+(advOf(t)>0.0005?"<span class='tagp'>"+pct(advOf(t))+" avantaj</span>":"")+"</th>").join("")+"</tr>"+
+    a.map(x=>"<tr><td>"+pinI(x)+esc(x.name)+" <span style='color:#9ba790;font-size:13px'>"+esc(x.city)+"</span></td>"+fmc(x)+"<td class='r'>"+num(x.halls)+"</td><td style='font-size:13.5px;color:#c9d1ba'>"+esc(x.target)+"</td>"+cell(x)+"</tr>").join("")+"</table></div></div>"+
+    "<div><h2>Paketler</h2><div class='packs'>"+packs(a).map((p,i,arr)=>"<div class='pack"+(i===arr.length-1&&p.list.length===a.length?" hot":"")+"'><h3>"+esc(p.name)+"</h3><p>"+sumH(p.list)+" salon · "+nfmt(sumA(p.list))+"+ sinemasever<br>"+esc(p.sub)+"</p><dl>"+ts.map(t=>"<dt>"+dec(t.weeks)+" hafta</dt><dd>"+tl(p.list.reduce((s,x)=>s+tierTotal(x,t),0))+"</dd>").join("")+"</dl></div>").join("")+
+    "<div class='pack'><h3>Salon / Film Bazlı</h3><p>Reklamınızı dilediğiniz sinemada, salon veya filme göre yayınlayabiliriz.</p><dl><dt>1 salon / film, 1 hafta</dt><dd>"+tl(one)+"</dd><dt>"+dec(c.bulkHalls)+" salon / film +, 1 hafta</dt><dd>"+tl(one*num(c.bulkHalls)*(1-num(c.bulkDisc)/100))+"</dd><dt style='color:#9ba790'>"+pct(num(c.bulkDisc)/100)+" avantaj, liste</dt><dd style='color:#9ba790;text-decoration:line-through'>"+tl(one*num(c.bulkHalls))+"</dd></dl></div></div></div>":"")+
+    (xs.length?"<div><h2>Perde hariç paketler <small>seçilecek 1 lokasyon · görseller örnek uygulamalardır</small></h2><div class='xph'>"+xs.map(x=>"<figure>"+(exImg(x)?"<div class='im' style=\"background-image:url("+U(exImg(x))+")\"></div>":"")+"<figcaption><b>"+esc(x.name)+"</b><i>"+(x.w1==null?"Teklif üzerine":tl(x.w1)+"<small>1 hafta"+(x.w4==null?"":" · 4 hafta "+tl(x.w4))+"</small>")+"</i>"+(x.desc?"<span>"+nl(x.desc)+"</span>":"")+"</figcaption></figure>").join("")+"</div></div>":"")+
+    (a.length?"<div><h2>Size ulaşan hedef kitle</h2><div class='segs'>"+segCards(segData(a))+"</div></div>":"")+
+    "<div><h2>Neden sinema reklamı?</h2><div class='why'>"+[["m-cinema","Dev ekran","Maksimum dikkat"],["m-audience","Reklam kaçırılmaz","Yüksek izlenme oranı"],["m-chart","Marka bilinirliği","Güven etkisi"]].map(w=>"<div><img src='img/"+w[0]+".png' alt=''><div>"+w[1]+"<span>"+w[2]+"</span></div></div>").join("")+"</div></div>"+
+    sectBand()+
+    "<div class='fine'><span>"+(c.terms?nl(c.terms)+"<br>":"")+"Fiyatlar "+dec(c.spot)+" saniyelik reklam süresi baz alınarak hesaplanmıştır; reklam süresiyle doğru orantılıdır. Fiyatlara KDV dahil değildir.</span><b>"+contact+"</b></div></div>";
+  if(document.fullscreenElement){const o=$("#deck");if(o){const t=document.createElement("div");t.innerHTML=d;o.innerHTML=t.firstElementChild.innerHTML}return}
+  const chip=(k,id,on,label)=>"<button class='chip' data-"+k+"=\""+esc(id)+"\" aria-pressed='"+on+"'>"+label+"</button>";
+  const cityG=byCity(all);
+  const pickH="<div class='card flt'><div class='fh'><h2 style='margin:0'>Sunum içeriği <small>sunumu ve menü PDF'ini belirler</small></h2><div class='fsum'><b>"+a.length+" / "+all.length+"</b> lokasyon · <b>"+sumH(a)+"</b> salon · <b>"+(xs.length+(perde?1:0))+" / "+(allX.length+1)+"</b> reklam türü</div><div class='tools'><button class='btn sm' data-dq='all'>Tümünü seç</button><button class='btn sm' data-dq='none'>Temizle</button></div></div>"+
+    "<div class='fcols'><div><div class='ft2'>Lokasyonlar</div>"+cityG.map(g=>{const on=g.list.filter(x=>!S.dk.c[x.id]).length;return "<div class='frow'><button class='fcity' data-dcity=\""+esc(g.city)+"\" aria-pressed='"+(on===g.list.length)+"'><span>"+esc(g.city)+"</span><i>"+on+" / "+g.list.length+"</i></button><div class='quick' style='margin:0'>"+g.list.map(x=>chip("dc",x.id,!S.dk.c[x.id],pinI(x)+esc(x.name))).join("")+"</div></div>"}).join("")+"</div>"+
+    "<div><div class='ft2'>Reklam türleri</div><label class='fsw'><input type='checkbox' class='sw' data-dp='1' "+(perde?"checked":"")+"><span><b>Perde reklamı</b><i>Sinema bazlı fiyatlar ve paketler</i></span></label>"+allX.map(x=>"<label class='fsw'><input type='checkbox' class='sw' data-dx=\""+esc(x.id)+"\" "+(!S.dk.x[x.id]?"checked":"")+"><span><b>"+esc(x.name)+"</b><i>Perde hariç paket · "+(x.w1==null?"teklif üzerine":tl(x.w1))+"</i></span></label>").join("")+"</div></div></div>";
+  $("#view").innerHTML=head("Reklam Menüsü","Müşteriye gösterilecek sunum. Hangi lokasyonların ve reklam türlerinin görüneceğini aşağıdan seçin; içerik panelden beslenir.","<button class='btn' id='dFull'>Tam ekran sun</button><button class='btn' id='dBig'>PDF önizle</button><button class='btn pri' id='dPdf'>Menüyü PDF indir</button>")+pickH+d;
+  const V=$("#view"),re=()=>{saveDk();vDeck()};
+  V.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{const id=b.dataset.dc;if(S.dk.c[id])delete S.dk.c[id];else S.dk.c[id]=1;re()});
+  V.querySelectorAll("[data-dx]").forEach(b=>b.onchange=()=>{const id=b.dataset.dx;if(b.checked)delete S.dk.x[id];else S.dk.x[id]=1;re()});
+  V.querySelectorAll("[data-dp]").forEach(b=>b.onchange=()=>{S.dk.perde=b.checked;re()});
+  V.querySelectorAll("[data-dcity]").forEach(b=>b.onclick=()=>{const l=all.filter(x=>x.city===b.dataset.dcity),allOn=l.every(x=>!S.dk.c[x.id]);l.forEach(x=>{if(allOn)S.dk.c[x.id]=1;else delete S.dk.c[x.id]});re()});
+  V.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{const on=b.dataset.dq==="all";S.dk.c={};S.dk.x={};S.dk.perde=on;if(!on){all.forEach(x=>S.dk.c[x.id]=1);allX.forEach(x=>S.dk.x[x.id]=1)}re()});
+  $("#dFull").onclick=()=>{const e=$("#deck");(e.requestFullscreen?e.requestFullscreen():Promise.reject()).catch(()=>toast("Bu görünümde tam ekran açılamıyor."))};
+  $("#dBig").onclick=()=>showBig("Reklam menüsü",menuSheets());
+  $("#dPdf").onclick=e=>makePdf(e.currentTarget,menuSheets(),"Reklam Menusu - "+(c.networkName||"Sinema Reklam Agi"));
+}
+
+/* ---------- medya: görselleri değiştirme ---------- */
+const MEDIA=[["logo","Logo","Sol menü, sunum ve tüm PDF sayfaları"],["hall1","Salon fotoğrafı 1","Kapaklar ve iletişim sayfası"],["hall2","Salon fotoğrafı 2","Kapaklar ve iletişim sayfası"],["aileler","Hedef kitle: Aileler",""],["profesyoneller","Hedef kitle: Beyaz yakalılar",""],["ogrenciler","Hedef kitle: Öğrenciler ve gençler",""],["turistler","Hedef kitle: Turistler",""],["premium","Hedef kitle: Üst gelir grubu",""]];
+function shrink(file,png){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok({blob:b,url:c.toDataURL(png?"image/png":"image/jpeg",0.82)}):no(),png?"image/png":"image/jpeg",0.84)};im.src=r.result};r.readAsDataURL(file)})}
+async function setMedia(k,file){
+  try{
+    if(file){const o=await shrink(file,k==="logo");
+      if(S.local){S.media[k]=o.url;localStorage.setItem("panel-medya",JSON.stringify(S.media))}
+      else{if(!S.assets||!S.online)return toast("Bu görünümde görsel yüklenemiyor. Paneli sahibi ya da düzenleyici olarak açın.");const a=await S.assets.upload(o.blob);S.mediaIds[k]=a.id;S.media[k]="/_blob/"+a.id;await S.db.doc("config/media").set(Object.assign({},S.mediaIds))}
+    }else{delete S.media[k];
+      if(S.local)localStorage.setItem("panel-medya",JSON.stringify(S.media));
+      else if(S.online){delete S.mediaIds[k];await S.db.doc("config/media").set(Object.assign({},S.mediaIds))}}
+    toast(file?"Görsel güncellendi.":"Varsayılan görsele dönüldü.");render();
+  }catch(e){toast(e&&e.name==="QuotaExceededError"?"Tarayıcı deposu doldu; daha küçük bir görsel deneyin.":"Görsel kaydedilemedi. Yeniden deneyin.")}
+}
+function vMedia(){
+  const can=S.local||(S.online&&S.assets&&S.canWrite);
+  const slots=MEDIA.concat(S.extras.filter(x=>x.active!==false).map(x=>["ex-"+x.id,"Paket: "+x.name,"Perde hariç paket kartı",exImg(x)]));
+  let h=head("Medya","Sunumda, panelde ve PDF'lerde kullanılan görseller. Bir görseli değiştirdiğinizde kullanıldığı her yerde güncellenir.")+
+    (can?"":"<div class='note warn'>Bu görünümde görsel yüklenemiyor. Görselleri değiştirmek için paneli sahibi ya da düzenleyici olarak açın.</div>")+
+    "<div class='mgrid'>"+slots.map(m=>{const k=m[0],def=m[3]!==undefined?(m[3]&&m[3]!==k?U(m[3]):""):("img/"+k+(k==="logo"?".png":".jpg")),cur=S.media[k]||def,own=!!S.media[k];
+      return "<div class='card mcard'><div class='mth"+(k==="logo"?" lg":"")+"'>"+(cur?"<img src=\""+esc(cur)+"\" alt=''>":"<span>Görsel yok</span>")+"</div><b>"+esc(m[1])+"</b><span class='sub'>"+esc(m[2]||"Panel, sunum ve PDF")+(own?" · özel görsel":"")+"</span>"+
+        (can?"<div class='mact'><label class='btn sm pri'>Değiştir<input type='file' accept='image/png,image/jpeg,image/webp' data-mk=\""+esc(k)+"\" hidden></label>"+(own?"<button class='btn sm' data-mr=\""+esc(k)+"\">Varsayılana dön</button>":"")+"</div>":"")+"</div>"}).join("")+"</div>";
+  $("#view").innerHTML=h;
+  $("#view").querySelectorAll("[data-mk]").forEach(i=>i.onchange=()=>{if(i.files&&i.files[0])setMedia(i.dataset.mk,i.files[0])});
+  $("#view").querySelectorAll("[data-mr]").forEach(b=>b.onclick=()=>setMedia(b.dataset.mr,null));
+}
+
+/* ---------- başlangıç ---------- */
+function setSync(cls,txt){$("#syncDot").className="dot "+cls;$("#syncTxt").textContent=txt}
+function persist(){if(!S.local)return;try{localStorage.setItem("panel-veri",JSON.stringify({cfg:S.cfg,cinemas:S.cinemas,extras:S.extras,offers:S.offers}))}catch(e){toast("Tarayıcı deposu dolu; değişiklik kaydedilemedi.")}}
+function useDefaults(){
+  S.offline=true;S.local=!window.claude;let d=null;
+  if(S.local){try{d=JSON.parse(localStorage.getItem("panel-veri")||"null")}catch(e){}try{S.media=JSON.parse(localStorage.getItem("panel-medya")||"{}")||{}}catch(e){S.media={}}}
+  const cp=x=>JSON.parse(JSON.stringify(x));
+  S.cfg=d&&d.cfg?d.cfg:cp(DEFAULTS.cfg);S.cinemas=d&&d.cinemas?d.cinemas:cp(DEFAULTS.cinemas);S.extras=d&&d.extras?d.extras:cp(DEFAULTS.extras);S.offers=d&&d.offers?d.offers:[];
+  setSync(S.local?"ok":"off",S.local?"Bu tarayıcıda kayıtlı":"Kaydedilmiyor (örnek veri)");render()}
+window.addEventListener("hashchange",render);
+render();
+(async function init(){
+  const cl=window.claude;
+  if(!cl||!cl.use)return useDefaults();
+  cl.use("downloads").then(d=>{S.dl=d}).catch(()=>{});
+  cl.use("assets").then(a=>{S.assets=a;if(route()==="medya")render()}).catch(()=>{});
+  cl.use("user").then(async u=>{if(!u)return;try{const w=await u.can("data.write");if(w===false){S.canWrite=false;document.body.classList.add("ro");render()}}catch(e){}}).catch(()=>{});
+  let db=null;try{db=await cl.use("db")}catch(e){}
+  if(!db)return useDefaults();
+  S.db=db;S.online=true;
+  const timer=setTimeout(()=>{S.stale=true;setSync("off","Veritabanı yanıt vermiyor");render()},10000);
+  const fresh={cfg:false,cinemas:false,extras:false};
+  const busy=()=>{const d=$("#dlg");return d&&d.open};
+  const done=(k,meta)=>{S.got[k]=true;if(!meta.fromCache)fresh[k]=true;
+    if(fresh.cfg&&fresh.cinemas&&fresh.extras){clearTimeout(timer);S.stale=false;S.empty=!S.cfg&&!S.cinemas.length&&!S.extras.length;setSync("ok","Kaydediliyor, ekiple ortak")}
+    if(!busy())render()};
+  const dead=()=>{clearTimeout(timer);S.stale=true;setSync("off","Bağlantı kesildi");render()};
+  const rows=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+  db.doc("config/main").onSnapshot(s=>{S.cfg=s.exists?JSON.parse(JSON.stringify(s.data())):null;done("cfg",s.metadata)},dead);
+  db.collection("cinemas").onSnapshot(s=>{S.cinemas=rows(s);sortAll();done("cinemas",s.metadata)},dead);
+  db.collection("extras").onSnapshot(s=>{S.extras=rows(s);sortAll();done("extras",s.metadata)},dead);
+  db.doc("config/media").onSnapshot(s=>{const d=s.exists?s.data():{};S.mediaIds={};S.media={};Object.keys(d||{}).forEach(k=>{if(typeof d[k]==="string"&&/^[A-Za-z0-9_-]+$/.test(d[k])){S.mediaIds[k]=d[k];S.media[k]="/_blob/"+d[k]}});if(S.got.cfg&&!busy())render()},()=>{});
+  db.collection("offers").onSnapshot(s=>{S.offers=rows(s).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));if(S.got.cfg&&!busy())render()},()=>{});
+})();
+</script>
+</body>
+</html>
