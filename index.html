@@ -2,7 +2,14 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11160e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="robots" content="noindex,nofollow">
 <title>Giriş</title>
 <style>
@@ -12,7 +19,7 @@ form{width:min(380px,100%);background:#181e14;border:1px solid #2a3224;border-ra
 h1{font-size:20px;margin:0 0 6px}
 p{margin:0 0 18px;color:#9ba790;font-size:14.5px}
 label{display:block;font-size:13px;font-weight:600;color:#9ba790;margin-bottom:6px}
-input{width:100%;box-sizing:border-box;background:#0f130d;border:1px solid #2a3224;border-radius:10px;padding:11px 12px;color:#f1f4e8;font:inherit}
+input{font-size:16px;width:100%;box-sizing:border-box;background:#0f130d;border:1px solid #2a3224;border-radius:10px;padding:11px 12px;color:#f1f4e8;font:inherit}
 input:focus-visible,button:focus-visible{outline:2px solid #a9c626;outline-offset:2px}
 button{margin-top:14px;width:100%;border:0;border-radius:10px;background:#a9c626;color:#141a11;font:700 15px "Segoe UI",Arial,sans-serif;padding:11px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
@@ -30,17 +37,18 @@ button:disabled{opacity:.6;cursor:wait}
 </form>
 <script>
 "use strict";
-const META={"salt":"OrSzNhTKBeO6sMqQ8+h7uQ==","iv":"Mf45iBckzUzr9nY0","iter":600000};
+const META={"salt":"Dpuz/KFfMmpg0Bln6aEgIQ==","iv":"vxU6jXgaufwsRAWo","iter":600000};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyFrom(pw){
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(META.salt),iterations:META.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
 }
-async function open_(key){
+async function open_(key,raw){
   const buf=await (await fetch("site.enc",{cache:"no-cache"})).arrayBuffer();
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(META.iv)},key,buf);
   const P=JSON.parse(new TextDecoder().decode(plain)),map={};
   for(const n in P.files){const bytes=b64(P.files[n]),t=n.endsWith(".png")?"image/png":"image/jpeg";map[n]=URL.createObjectURL(new Blob([bytes],{type:t}))}
+  if(raw)try{sessionStorage.setItem("ege-k",btoa(String.fromCharCode.apply(null,raw)))}catch(e){}
   let html=P.html.replace(/(src=")(img\/[^"]+)(")/g,(m,a,p,c)=>a+(map[p]||p)+c);
   const hook="<script>window.__IMG="+JSON.stringify(map)+";(function(){var M=window.__IMG;function fx(e){if(e.nodeType!==1)return;var s=e.getAttribute&&e.getAttribute('src');if(s&&M[s])e.setAttribute('src',M[s]);var st=e.getAttribute&&e.getAttribute('style');if(st&&st.indexOf('url(img/')>=0)e.setAttribute('style',st.replace(/url\\((img\\/[^)]+)\\)/g,function(m,p){return 'url('+(M[p]||p)+')'}))}function all(n){if(n.nodeType!==1)return;fx(n);var l=n.querySelectorAll('[src],[style]');for(var i=0;i<l.length;i++)fx(l[i])}new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes')fx(m.target);else for(var j=0;j<m.addedNodes.length;j++)all(m.addedNodes[j])}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src','style']})})();<\/script>";
   html=html.replace("<head>","<head>"+hook);
@@ -52,8 +60,7 @@ f.addEventListener("submit",async ev=>{
   try{
     const key=await keyFrom(document.getElementById("pw").value);
     const raw=new Uint8Array(await crypto.subtle.exportKey("raw",key));
-    await open_(key);
-    try{sessionStorage.setItem("ege-k",btoa(String.fromCharCode.apply(null,raw)))}catch(e){}
+    await open_(key,raw);
   }catch(e){go.disabled=false;go.textContent="Giriş yap";msg.textContent=(e&&e.name==="OperationError")?"Parola yanlış. Yeniden deneyin.":"Sayfa açılamadı. Bağlantınızı kontrol edip yeniden deneyin."}
 });
 (async()=>{let k=null;try{k=sessionStorage.getItem("ege-k")}catch(e){}
